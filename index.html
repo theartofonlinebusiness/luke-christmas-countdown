@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luke Christmas Countdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, a little magical; a quest kids want to finish
+   IDEA: an explorer's treasure map (son) and a detective's case file (daughter), one stop per chapter
+   PICTURE: a winding trail of 24 stops across the page; finished stops turn into collectible cards
+   COLOUR and TYPE: son = desert sand, sea teal, sunset orange in Fredoka; daughter = deep plum, coral, paper in Special Elite
+   LAYOUT: kid tabs on top, the map as hero, today's mission card below, secret message and card collection after */
+:root{color-scheme:light dark;--ink:light-dark(#2a1d10,#f6ead6);--paper:light-dark(#fffaf0,#2a2219);--line:light-dark(#e6d3b0,#4a3b2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:17px/1.55 Nunito,system-ui,sans-serif;color:var(--ink);overflow-x:clip;background:var(--bg);transition:background .4s}
+body.k0{--bg:light-dark(#f3d9a4,#2b2114);--main:light-dark(#0e6e74,#4cc3c9);--acc:#f26b21;--soft:light-dark(#fbe9c6,#3a2c1a);--hf:Fredoka,Nunito,sans-serif}
+body.k1{--bg:light-dark(#efe4f5,#1f1230);--main:light-dark(#4a1f6e,#c9a6f0);--acc:#ff5a5f;--soft:light-dark(#f8f1fc,#2c1b42);--hf:'Special Elite',Courier,monospace}
+h1,h2,h3{font-family:var(--hf);line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px max(4vw,14px) 60px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab{flex:1 1 200px;display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--paper);color:var(--ink);border:3px solid transparent;text-align:left}
+.tab.on{border-color:var(--main);box-shadow:0 4px 0 var(--main)}
+.tab .av{font-size:30px}.tab b{display:block;font-family:Fredoka,sans-serif;font-size:20px}.tab small{opacity:.75}
+.hero{margin-top:16px;background:var(--paper);border-radius:24px;padding:18px;box-shadow:0 6px 0 var(--line)}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.hero h1{font-size:clamp(28px,5vw,44px);color:var(--main)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--soft);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.map{position:relative;width:100%;aspect-ratio:16/10;margin-top:12px}
+@media(max-width:600px){.map{aspect-ratio:3/4}}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.stop{position:absolute;transform:translate(-50%,-50%);width:clamp(36px,7vw,52px);height:clamp(36px,7vw,52px);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(14px,2.6vw,20px);background:var(--paper);color:var(--ink);border:3px dashed var(--line);padding:0;min-height:0}
+.stop.done{background:var(--main);color:#fff;border:3px solid var(--main);font-size:clamp(18px,3.4vw,26px)}
+.stop.now{background:var(--acc);color:#fff;border:3px solid #fff;box-shadow:0 0 0 4px var(--acc);animation:pulse 1.4s infinite}
+.stop.wait{background:var(--soft);border:3px solid var(--acc);color:var(--acc)}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.15)}}
+.go{display:block;width:100%;margin-top:14px;padding:16px;font-size:22px;font-family:Fredoka,sans-serif;background:var(--acc);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.go[disabled]{background:var(--soft);color:var(--ink);box-shadow:none;cursor:default}
+.panel{margin-top:18px;background:var(--paper);border-radius:22px;padding:18px;box-shadow:0 6px 0 var(--line)}
+.panel h2{font-size:24px;color:var(--main);margin-bottom:10px}
+.secret{display:flex;flex-wrap:wrap;gap:6px 14px}
+.word{display:flex;gap:4px}
+.lt{width:34px;height:42px;border-radius:8px;display:grid;place-items:center;font:700 22px Fredoka,sans-serif;background:var(--soft);color:var(--main);border-bottom:3px solid var(--line)}
+.lt.got{background:var(--main);color:#fff;border-color:var(--acc);animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.3) rotate(-6deg)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.card{aspect-ratio:3/4;border-radius:14px;display:grid;place-items:center;text-align:center;padding:6px;background:var(--soft);font-size:13px;font-weight:800;color:var(--ink);border:2px dashed var(--line)}
+.card.got{background:linear-gradient(160deg,var(--main),var(--acc));color:#fff;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.card .e{font-size:36px;display:block}
+.card.lock .e{filter:grayscale(1);opacity:.25}
+/* mission overlay */
+.ov{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:20;display:none}
+.ov.show{display:block}
+.mbox{max-width:680px;margin:0 auto;padding:16px max(4vw,14px) 80px}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.x{background:var(--paper);color:var(--ink);padding:0 16px}
+.dots{display:flex;gap:6px}.dots i{width:28px;height:8px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--acc)}
+.step{margin-top:14px;background:var(--paper);border-radius:22px;padding:20px;box-shadow:0 6px 0 var(--line);animation:slide .35s}
+@keyframes slide{from{opacity:0;transform:translateY(16px)}}
+.step h2{font-size:clamp(26px,5vw,36px);color:var(--main)}
+.big{font-size:64px;text-align:center;line-height:1.1;margin:6px 0}
+.lab{font-weight:800;color:var(--acc);margin:16px 0 4px}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{background:var(--soft);color:var(--ink);text-align:left;padding:12px 16px;font-weight:700;border:3px solid transparent}
+.opt.right{background:#2fa36b;color:#fff}.opt.wrong{border-color:var(--acc);animation:shake .4s;opacity:.6}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.q{font-weight:800;font-size:19px;margin-top:18px}
+textarea{width:100%;min-height:120px;font:16px/1.5 Nunito,sans-serif;border-radius:14px;border:2px solid var(--line);padding:12px;background:var(--soft);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:12px;background:var(--soft);color:var(--ink);width:100%;padding:12px 16px;text-align:left;font-weight:800;margin-top:10px}
+.chk span{width:30px;height:30px;border-radius:9px;border:3px solid var(--main);display:grid;place-items:center;flex:none;color:#fff}
+.chk.on span{background:var(--main)}
+.flip{perspective:900px;width:200px;height:270px;margin:12px auto}
+.fin{position:relative;width:100%;height:100%;transition:transform 1s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip.open .fin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:grid;place-items:center;text-align:center;padding:14px;color:#fff;font:700 20px Fredoka,sans-serif}
+.back{background:repeating-linear-gradient(45deg,var(--main) 0 14px,var(--acc) 14px 28px);font-size:52px}
+.front{background:linear-gradient(160deg,var(--main),var(--acc));transform:rotateY(180deg);border:4px solid #fff}
+.front .e{font-size:84px;display:block}
+.teaser{background:var(--main);color:#fff;border-radius:16px;padding:14px 16px;margin-top:16px;font-weight:700}
+.note{font-size:14px;opacity:.8;margin-top:8px}
+.key{background:none;color:var(--ink);opacity:.6;font-size:14px;text-decoration:underline;margin-top:6px;min-height:44px}
+.namebox{display:flex;gap:8px;margin-top:8px}.namebox input{flex:1;font:16px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink)}
+canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.scene{width:100%;height:auto;display:block;border-radius:18px;border:3px solid #2b1b10;margin:16px 0;background:#9fdcf5}
+.tale p{margin:0 0 14px}.k0 .tale{font-size:20px;line-height:1.65}.k1 .tale{font-size:18px;line-height:1.65}
+.scw{position:relative}
+.who,.gem{cursor:pointer}.gem .gl{animation:gemtw 1.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gemtw{50%{transform:scale(1.25) rotate(8deg);filter:brightness(1.4)}}
+.bob{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.float{animation:flt 2.6s ease-in-out infinite}@keyframes flt{50%{transform:translateY(-10px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.tw{animation:tw 2.4s infinite}@keyframes tw{50%{opacity:.2}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pl 2.2s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.08);opacity:.8}}
+.flick{transform-box:fill-box;transform-origin:bottom;animation:fl .5s ease-in-out infinite alternate}@keyframes fl{to{transform:scaleY(1.18) skewX(4deg)}}
+.emo{animation:emo 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes emo{50%{transform:scale(1.15)}}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#2b1b10;border:3px solid #2b1b10;border-radius:16px;padding:8px 12px;font:700 16px/1.3 Fredoka,sans-serif;width:max-content;max-width:220px;text-align:center;z-index:5;animation:bp .25s;pointer-events:none}
+.bub::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:#2b1b10;border-bottom:0}
+@keyframes bp{from{transform:translate(-50%,-80%) scale(.5);opacity:0}}
+.hint{background:var(--soft);border-radius:14px;padding:10px 14px;font-weight:800;margin:10px 0}
+.tale p{border-radius:10px;transition:background .3s}.tale p.reading{background:color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 22%,transparent)}
+.rd{background:var(--main);color:#fff;padding:0 18px;font-weight:800;margin-top:8px}
+.avrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:600px){.avrow{grid-template-columns:110px minmax(0,1fr)}}
+.avprev{background:var(--soft);border-radius:18px;aspect-ratio:3/4;display:grid;place-items:center}.avprev svg{width:100%;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.chip{min-height:40px;min-width:40px;padding:0 10px;border-radius:12px;background:var(--soft);color:var(--ink);border:3px solid transparent;font-weight:800}
+.chip.on{border-color:var(--acc)}.sw{width:40px;padding:0}
+.me-map{position:absolute;transform:translate(-50%,-100%);width:clamp(34px,6vw,48px);pointer-events:none;z-index:3}
+.map .me-map svg{animation:bob 1.6s ease-in-out infinite;position:static;height:auto;display:block;width:100%;aspect-ratio:96/156}
+.found{position:absolute;transform:translate(-50%,-50%);font:800 22px Fredoka,sans-serif;color:#39c6ff;text-shadow:0 2px 0 #2b1b10;animation:up 1.2s forwards;pointer-events:none}@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+.ans{background:var(--main);color:#fff;border-radius:18px;padding:16px 18px;font-size:18px;line-height:1.6;margin-top:12px;animation:pop .5s}
+.pray{background:var(--soft);border-radius:14px;padding:12px 14px;font-weight:700;font-style:italic}
+.comic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin-top:14px}
+.pn{margin:0;grid-column:span 1;content-visibility:auto;contain-intrinsic-size:auto 300px;border-radius:10px;transition:box-shadow .3s}.pn.wide{grid-column:span 2}
+.pn.reading{box-shadow:0 0 0 5px var(--acc)}
+.pic{position:relative;border:3.5px solid #1f140c;border-radius:8px 8px 0 0;overflow:hidden;background:#bfe4f6}
+.pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pn figcaption{background:#fff8dc;color:#1f140c;border:3.5px solid #1f140c;border-top:0;border-radius:0 0 8px 8px;padding:8px 11px;line-height:1.45}
+.k0 .pn figcaption{font:700 19px/1.4 Nunito,sans-serif}.k1 .pn figcaption{font:600 16.5px/1.5 Nunito,sans-serif}
+.bb{position:absolute;transform:translateX(-50%);background:#fff;color:#1f140c;border:3px solid #1f140c;border-radius:18px;padding:5px 10px;font:700 clamp(12px,3.4vw,16px)/1.2 Fredoka,sans-serif;width:max-content;max-width:62%;text-align:center;z-index:2;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.pn:not(.wide) .bb{max-width:88%}
+.bb::after{content:"";position:absolute;bottom:-12px;border:9px solid transparent;border-top:12px solid #1f140c;border-bottom:0}
+.bb.t-d::after{left:50%;margin-left:-9px}.bb.t-l::after{left:14px}.bb.t-r::after{right:14px}
+.bb.pop2{animation:pop .4s}
+.fx{position:absolute;transform:translate(-50%,0) rotate(-8deg);font:clamp(22px,6vw,40px) Bangers,Fredoka,sans-serif;letter-spacing:1px;color:#ffd23f;-webkit-text-stroke:2px #1f140c;text-shadow:3px 3px 0 #1f140c;z-index:2;pointer-events:none;animation:fxp 1.6s ease-in-out infinite}
+@keyframes fxp{50%{transform:translate(-50%,0) rotate(-4deg) scale(1.1)}}
+.w{display:inline;min-height:0;padding:0 3px;border-radius:6px;background:color-mix(in srgb,var(--acc) 25%,transparent);color:inherit;font:inherit;font-weight:800;border-bottom:2px dotted var(--acc)}
+.words{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.wd{flex:none;width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--soft);border:none;border-radius:14px;padding:6px;font-weight:800}
+.wd svg{width:84px;height:84px;border-radius:10px;border:2.5px solid #1f140c;background:#bfe4f6}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--main);color:#fff;padding:12px 18px;border-radius:16px;font-size:17px;max-width:90vw;z-index:50;transition:transform .3s;box-shadow:0 6px 20px rgba(0,0,0,.25)}#toast.show{transform:translate(-50%,0)}
+.avrow{grid-template-columns:1fr!important}.avprev{max-width:180px;margin:0 auto}
+#pin{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:60}#pin.show{display:grid}.pinbox{background:var(--paper);border-radius:20px;padding:18px;text-align:center;width:260px}#pind{font-size:28px;letter-spacing:8px;margin:8px 0}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{background:var(--soft);color:var(--ink);font-size:22px;font-weight:800}
+.ref{display:inline-block;background:#ffd23f;color:#1f140c;padding:1px 8px;border-radius:8px;font-weight:800;margin-top:4px;transform:rotate(-1deg)}
+.th{border:3px dashed var(--main);border-radius:12px;padding:8px 11px;margin-top:8px;background:var(--soft);font-weight:700}.te{font-family:'Special Elite',monospace;font-size:15px}.tb{font-size:17px}
+.bb.im{border-style:dashed}.bb.lk{border-style:solid}.legend{font-size:13px;margin:4px 0 0}.bb.demo{position:static;transform:none;display:inline-block;font-size:12px;padding:2px 8px;box-shadow:none;cursor:default}.bb.demo::after{display:none}
+.cover{position:absolute;inset:0;z-index:4;border-radius:0;background:repeating-linear-gradient(45deg,#1f140c 0 18px,#2e2240 18px 36px);color:#fff;font:26px Bangers,Fredoka,sans-serif;letter-spacing:1px;display:grid;place-items:center;transition:transform .55s ease-in,opacity .55s}.cover span{background:var(--acc);padding:10px 18px;border-radius:14px;border:3px solid #fff;animation:pulse2 1.2s infinite}
+@keyframes pulse2{50%{transform:scale(1.08)}}.cover.gone{transform:scale(1.6);opacity:0}
+.spar{cursor:pointer}.spar .hopper{animation:hop 2.4s infinite;transform-box:fill-box;transform-origin:bottom}@keyframes hop{0%,80%,100%{transform:translateY(0)}88%{transform:translateY(-6px)}}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.pick{background:var(--soft);color:var(--ink);font-size:46px;padding:18px 8px;border:3px solid var(--line);border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:6px}.pick b{font:700 20px Fredoka,sans-serif}.pick:active{transform:scale(.96)}
+.clue{animation:slide .4s}.clue svg{width:100%;aspect-ratio:600/340;display:block;border:3.5px solid #1f140c;border-radius:10px;background:#bfe4f6}.clue p{font:700 22px/1.4 Fredoka,Nunito,sans-serif;margin:12px 2px}.k1 .clue p{font:600 18px/1.5 Nunito,sans-serif}
+.stamp{display:inline-block;font:64px Bangers,Fredoka,sans-serif;color:#2fa36b;border:8px solid #2fa36b;border-radius:16px;padding:0 24px;transform:rotate(-10deg);margin:20px 0 10px;animation:stamp .5s cubic-bezier(.2,1.6,.5,1)}@keyframes stamp{from{transform:rotate(-10deg) scale(3);opacity:0}}
+.pk{background:var(--soft);border-radius:14px;padding:10px 14px;margin-top:10px;text-align:left;font-weight:700}.pk.gear{background:var(--main);color:#fff}
+.prom{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:2px dashed var(--line)}.prom .pi{font-size:22px}.prom small{opacity:.8}.prom:not(.kept){opacity:.85}
+.rwslide{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.rdots{display:flex;gap:6px;margin-bottom:6px}.rdots i{width:22px;height:8px;border-radius:9px;background:var(--line)}.rdots i.on{background:var(--acc)}
+.big2{font-size:24px;padding:18px;margin-top:18px;animation:pulse2 1.4s 1.5s infinite}
+.flip.big3{width:min(70vw,260px);height:min(93vw,350px)}.flip.big3 .front .e{font-size:110px}.flip.big3 .face{font-size:26px}
+.say1{font-size:clamp(28px,7vw,40px);animation:pop .6s .8s both}
+.stars3{display:flex;gap:10px;justify-content:center}.stars3 span{font-size:88px;color:var(--line);line-height:1}.stars3 span.on{color:#ffc61a;-webkit-text-stroke:3px #1f140c;animation:starin .5s both}@keyframes starin{from{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.3)}}
+.biglt{font:120px/1 Fredoka,sans-serif;color:#fff;background:var(--main);border:5px solid var(--acc);border-radius:24px;width:170px;height:170px;display:grid;place-items:center;animation:drop .7s cubic-bezier(.3,1.5,.5,1)}@keyframes drop{from{transform:translateY(-300px) rotate(-30deg)}}
+.secret.sm .lt{width:24px;height:30px;font-size:15px}.secret.sm{justify-content:center;gap:4px 10px;margin-top:10px}.lt.newl{animation:pop .6s 1s both;background:var(--acc)!important}
+.pstamp{font-size:34px;color:#c0392b;border-color:#c0392b;border-width:6px;margin:4px 0 14px}
+#wear{background:var(--main)}
+.mk{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;width:100%;animation:slide .5s .5s both}.mk svg{width:100%;aspect-ratio:3/4;border:3.5px solid #1f140c;border-radius:10px;background:#bfe4f6;display:block}.mk p{font:700 17px/1.3 Fredoka,sans-serif;margin:6px 0 0}.mk small{opacity:.7}.arr{font-size:34px;color:var(--acc);animation:pulse2 1s infinite}
+.ref.big4{font-size:22px;padding:6px 14px;margin-top:10px;animation:pop .6s 1.2s both}
+.gearshow{width:min(80vw,320px);aspect-ratio:240/210;background:var(--soft);border-radius:24px;animation:pop .6s}.gearshow svg{width:100%;height:100%}
+.biglock{font-size:110px;animation:shake2 1.6s infinite}@keyframes shake2{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-12deg)}85%{transform:rotate(12deg)}}
+.tease2{font-size:clamp(24px,6vw,32px)}
+.brand{font:700 18px Fredoka,sans-serif;color:var(--main);margin:0 0 10px}
+.tab.add{border:3px dashed var(--line);box-shadow:none}.tab .av svg{display:block}
+#gate{position:fixed;inset:0;background:#0e6e74;display:none;place-items:center;z-index:70;padding:20px}#gate.show{display:grid}.gbox{background:#fffaf0;color:#2a1d10;border-radius:24px;padding:24px;text-align:center;max-width:380px;width:100%}.gbox h1{font:700 28px Fredoka,sans-serif;color:#0e6e74;margin:6px 0}.gbox input{width:100%;font:700 22px Fredoka,sans-serif;text-align:center;padding:12px;border-radius:14px;border:3px solid #e6d3b0;margin:10px 0;letter-spacing:3px}
+.lvp .pick small{font:600 14px/1.35 Nunito,sans-serif;opacity:.85}.stop.xmas{font-size:clamp(18px,3.4vw,26px)}
+#gate{background:#1f140c;overflow:auto;align-content:start}
+.gcol{position:fixed;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;opacity:.95;align-content:start}
+@media(min-width:700px){.gcol{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gp{position:relative;border:4px solid #fff;border-radius:10px;overflow:hidden;aspect-ratio:600/340;transform:rotate(var(--r));animation:gpi .6s both;background:#bfe4f6;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.gp svg{position:absolute;inset:0;width:100%;height:100%}.gp .bb{font-size:11px;padding:3px 8px}
+@keyframes gpi{from{transform:rotate(var(--r)) scale(.6);opacity:0}}
+#gate .gbox{position:relative;z-index:2;margin:30vh auto 20px;box-shadow:0 10px 0 rgba(0,0,0,.35);border:4px solid #1f140c}
+.gt{font:clamp(34px,9vw,48px)/1 Bangers,Fredoka,sans-serif!important;letter-spacing:1px;color:#f26b21!important;-webkit-text-stroke:2px #1f140c;text-shadow:3px 3px 0 #1f140c}
+.gs{font:700 17px Fredoka,sans-serif}
+.foot{font-size:13px;opacity:.7;margin-top:22px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="k0">
+<div class="wrap">
+  <p class="brand">🎄 Luke Christmas Countdown</p>
+  <div class="tabs" id="tabs"></div>
+  <section class="hero">
+    <div class="hrow"><h1 id="title">The Luke Adventure</h1><div class="stats" id="stats"></div></div>
+    <div class="map" id="map"></div>
+    <button class="go" id="go">Start</button>
+    <p class="note" id="catch" style="text-align:center;font-weight:800"></p>
+    <div style="text-align:center"><button class="key" id="key">Parent key: hold to unlock early</button></div>
+  </section>
+  <section class="panel"><h2 id="avh">Your character</h2><p class="note" style="margin-top:0">Make your character. You show up inside every picture in the story!</p><div class="avrow"><div class="avprev" id="avprev"></div><div id="avopts"></div></div></section>
+  <section class="panel"><h2 id="sh">Secret message</h2><p class="note" id="sn" style="margin-top:0"></p><div class="secret" id="secret"></div></section>
+  <section class="panel"><h2>Promise tracker</h2><p class="note" style="margin-top:0">Every promise God makes in Luke, and where he keeps it.</p><div id="proms"></div></section>
+  <section class="panel"><h2>Card collection</h2><div class="cards" id="cards"></div></section>
+  <p class="foot" id="foot">Progress saves on this device. Parents: the code to unlock a chapter early is in your members area.</p>
+</div>
+<div class="ov" id="ov"><div class="mbox"><div class="mtop"><button class="x" id="close">Back to map</button><div class="dots" id="dots"></div></div><div id="stepbox"></div></div></div>
+<div id="toast" role="status"></div>
+<div id="gate"><div class="gcol" id="gcol"></div><div class="gbox"><h1 class="gt">Luke Christmas<br>Countdown</h1><p class="gs">24 days. 24 comic adventures. You're in every one.</p><input id="gcode" autocomplete="off" autocapitalize="characters" placeholder="Family code"><button class="go" id="gok">Let's go! 🎄</button><p class="note">Your family code is in your welcome email and members area.</p></div></div>
+<div id="pin"><div class="pinbox"><b>Parent code</b><div id="pind">○○○○</div><div class="pad"><button data-pin="1">1</button><button data-pin="2">2</button><button data-pin="3">3</button><button data-pin="4">4</button><button data-pin="5">5</button><button data-pin="6">6</button><button data-pin="7">7</button><button data-pin="8">8</button><button data-pin="9">9</button><button data-pin="x">✕</button><button data-pin="0">0</button><button data-pin="ok">OK</button></div></div></div>
+<canvas id="cf"></canvas>
+<script src="story.js"></script>
+<script>
+{
+const CARDS=[["👼","Gabriel's Big News"],["🐑","Shepherds' Night"],["🕊️","The Dove"],["🏜️","Desert Victory"],["🐟","The Big Catch"],["🪨","House on the Rock"],["🏺","Perfume Jar"],["🌊","Storm Stopper"],["🍞","Five Loaves"],["🩹","Good Samaritan"],["🙏","Prayer Key"],["🐦","Ravens and Lilies"],["🌱","Mustard Seed"],["🍽️","Big Banquet"],["🪙","Lost and Found"],["🚪","The Rich Man's Gate"],["🔟","The One Who Came Back"],["👐","Let the Children Come"],["🌳","Zacchaeus' Tree"],["🍇","The Vineyard"],["🎁","Two Tiny Coins"],["🐓","Rooster Crow"],["✝️","The Cross"],["🌅","The Empty Tomb"]];
+const TEASE=["A baby is born in a place where animals eat, and the night sky fills with angels.","A man shouts in the desert, and something flies down from heaven like a dove.","Jesus goes 40 days without food, and the devil shows up to tempt him.","Fishermen catch so many fish their boats start to sink.","Jesus picks his team of 12 and teaches some upside-down rules.","A soldier with amazing faith, and a funeral that gets interrupted.","A storm so big the disciples think they're going to drown.","5,000 hungry people and one small lunch.","A man gets beaten up on the road, and the hero is the last person anyone expected.","Jesus teaches the most famous prayer ever, and a friend knocks at midnight.","A rich farmer builds bigger barns. It doesn't end well.","A woman bent over for 18 years stands up straight.","A party where all the 'wrong' people end up at the table.","A lost sheep, a lost coin, and a son who runs off with all the money.","A rich man and a poor man both die, and their places flip.","Ten sick men get healed. Only one comes back to say thanks.","Jesus says 'let the children come to me,' and a blind man won't stop shouting.","A short man climbs a tree, and Jesus rides into Jerusalem.","Leaders try to trap Jesus with a coin.","A poor widow drops in two tiny coins, and Jesus calls it the biggest gift of all.","A secret supper, a betrayal with a kiss, and a rooster crows.","The saddest day, and a huge promise Jesus makes to a thief.","The women walk to the tomb with spices... and it's EMPTY.",""];
+// son: [title, story, [[q, right, wrong, wrong]x3], mission, verse]
+const S=[
+["The Angel's Surprise","An angel named Gabriel surprised an old priest named Zechariah. He and his wife Elizabeth would have a baby named John! Zechariah didn't believe it, so he couldn't talk until the baby was born. Then Gabriel told Mary she would be the mom of Jesus, God's own Son.",[["What was the angel's name?","Gabriel","Michael","Bob"],["Why couldn't Zechariah talk?","He didn't believe the angel","He had a cold","He was asleep"],["What would Mary's baby be named?","Jesus","John","David"]],"Silent challenge! Don't say one word for 2 whole minutes, just like Zechariah. Use only hand signals to tell Mom or Dad what you want for dinner.","1:37"],
+["Jesus Is Born!","Mary and Joseph traveled to Bethlehem, and baby Jesus was born. There was no room for them, so they laid him in a manger, a box animals eat from. Angels lit up the sky for some shepherds! When Jesus was 12, he stayed behind at the temple asking big questions.",[["Where did Mary lay baby Jesus?","In a manger","In a crib","In a basket"],["Who did the angels visit that night?","Shepherds","Kings","Fishermen"],["How old was Jesus when he stayed at the temple?","12","5","30"]],"Be a shepherd! Herd all your stuffed animals into one spot in under 1 minute. Mom or Dad times you.","2:11"],
+["The Dove from Heaven","John the Baptist told people to turn back to God and share what they had. When Jesus was baptized, the Holy Spirit came down like a dove. God's voice said, 'You are my Son, and I love you!'",[["What came down on Jesus like a dove?","The Holy Spirit","A cloud","An eagle"],["What did God's voice say?","You are my Son, I love you","Go home","Be quiet"],["What did John do in the river?","Baptized people","Went fishing","Had swim races"]],"John said if you have two coats, give one away. Pick one toy or snack to share with someone today.","3:22"],
+["Jesus Beats Temptation","Jesus spent 40 days in the desert with no food. The devil tried to trick him three times, but Jesus answered with words from the Bible every time. Later his own hometown got so angry they tried to throw him off a cliff!",[["How many days was Jesus in the desert?","40","7","100"],["What did Jesus use to answer the devil?","Words from the Bible","A sword","He ran away"],["What did his hometown try to do?","Throw him off a cliff","Throw him a party","Make him king"]],"Quick-draw! When Mom or Dad says GO, find Luke chapter 4 in your Bible as fast as you can. Try 3 times and beat your best time.","4:18"],
+["The Big Catch","Peter fished all night and caught nothing. Jesus said, 'Try again,' and the nets filled up so full they started to break! Later, some friends lowered a man who couldn't walk through a roof, and Jesus healed him.",[["What happened when Peter let the nets down?","So many fish the nets broke","Nothing","He caught a whale"],["How did the friends get the man to Jesus?","Through the roof","Through a window","On a boat"],["What did Jesus say Peter would catch now?","People","Bigger fish","Birds"]],"Roof rescue! Build a house out of pillows or blocks, then lower a toy 'friend' in through the roof with a string or blanket.","5:10"],
+["Jesus Picks His Team","Jesus prayed all night, then picked 12 friends to be his apostles. He taught upside-down rules like 'love your enemies.' He said a wise man builds his house on rock, so it stands when the flood comes.",[["How many apostles did Jesus pick?","12","10","3"],["Which house stood up in the flood?","The one on rock","The one on sand","The one made of straw"],["What does Jesus say to do for enemies?","Love them","Ignore them","Get them back"]],"Builder test! Build one tower on the hard floor and one on a pillow. Shake them both. Which one stands?","6:31"],
+["Faith and Perfume","A Roman soldier told Jesus, 'Just say the word, and my servant will be healed.' Jesus was amazed! Then Jesus stopped a funeral and brought a boy back to life. A woman washed Jesus' feet with her tears and poured perfume on them.",[["What did the soldier say Jesus had to do?","Just say the word","Come to his house","Send a letter"],["What happened at the funeral?","Jesus brought the boy back to life","It rained","Everyone sang"],["How did the woman show love to Jesus?","Washed his feet and poured perfume","Baked him a cake","Gave him a coat"]],"Foot service! Wash Mom's or Dad's feet with a warm washcloth. Yes, really.","7:50"],
+["The Storm Stopper","Jesus fell asleep in a boat and a huge storm hit. The disciples screamed, 'We're going to drown!' Jesus stood up, told the wind and waves to stop, and everything went calm. A sick woman touched his cloak and was healed instantly.",[["What did Jesus do to the storm?","Told it to stop, and it did","Hid under a blanket","Scooped out water"],["Where did the bad spirits go?","Into a herd of pigs","Into a tree","Into the fish"],["What did the sick woman touch?","Jesus' cloak","His hand","His sandal"]],"Storm in a bowl! Make big waves in a bowl of water, then say 'Be still!' and watch it go calm. Tell Mom or Dad one thing that scares you.","8:25"],
+["Five Loaves, Two Fish","Over 5,000 hungry people followed Jesus. All they had was 5 loaves of bread and 2 fish. Jesus thanked God, broke the bread, and everyone ate until they were full, with 12 baskets left over! Later, on a mountain, Jesus' face and clothes shone bright as lightning.",[["How much food did they start with?","5 loaves and 2 fish","2 loaves and 5 fish","10 pizzas"],["How many baskets were left over?","12","1","0"],["What happened to Jesus on the mountain?","His face and clothes shone bright","He turned green","He got muddy"]],"Lunch math! Split one snack so everyone in your family gets a piece. Then imagine doing that for 5,000 people.","9:20"],
+["The Good Samaritan","A man got beaten up by robbers and left on the road. Two important religious men walked right past him. Then a Samaritan, someone people didn't like, stopped, bandaged him, and paid for his hotel. Jesus said, 'Go and do the same.'",[["Who stopped to help the hurt man?","The Samaritan","The priest","The Levite"],["How many helpers did Jesus send out?","72","12","2"],["What did Mary do while Martha worked?","Sat and listened to Jesus","Took a nap","Played outside"]],"Secret Samaritan! Do a kind job for someone today without being asked, and don't tell them it was you.","10:27"],
+["How to Pray","The disciples asked Jesus, 'Teach us to pray!' So he taught them the Lord's Prayer. He told a story about a friend who knocked at midnight until he got bread. Jesus said, 'Ask, and it will be given to you.'",[["What did the disciples ask Jesus to teach them?","To pray","To fish","To sing"],["Why did the friend knock at midnight?","He needed bread","He was lost","He wanted to play"],["What does God love to give those who ask?","The Holy Spirit","Candy","Money"]],"Knock-knock prayer! Knock on 3 doors in your house. At each one, pray for whoever sleeps there.","11:9"],
+["Don't Worry","A rich farmer built bigger barns for all his stuff but forgot about God. Jesus said, 'Look at the birds. God feeds them. Look at the flowers. God dresses them.' God even knows how many hairs are on your head!",[["What did the rich farmer want to build?","Bigger barns","A castle","A boat"],["Which birds did Jesus say God feeds?","Ravens","Penguins","Parrots"],["What does God know about you?","How many hairs are on your head","Nothing","Only your name"]],"Flower watch! Go find a flower or plant. Tell Mom or Dad one thing you're worried about, then remember God takes care of that flower.","12:7"],
+["Stand Up Straight","A woman had been bent over for 18 years and couldn't stand up. Jesus touched her and she stood up straight and praised God! Jesus said God's kingdom is like a tiny mustard seed that grows into a big tree.",[["How many years was the woman bent over?","18","2","50"],["What is God's kingdom like?","A tiny seed that grows big","A rock","A puddle"],["Jesus wanted to gather people like what?","A hen gathers her chicks","A dog finds bones","A fisherman"]],"Stand-tall race! Walk bent over across the room, then stand up straight and jump as high as you can. Imagine how she felt!","13:13"],
+["The Big Party","Jesus said, 'At a party, take the lowest seat.' He told a story about a feast where the invited guests made silly excuses. So the host invited poor people, people who couldn't walk, and people who couldn't see, and the house filled up!",[["Where should you sit at a party?","The lowest seat","The best seat","On the table"],["Who came when the first guests said no?","Poor, blind, and hurting people","Kings","Nobody"],["What was one excuse?","I just bought a field","My dog ate it","I'm too tired"]],"Host a feast! Set out a snack, serve everyone in your family first, then eat last.","14:11"],
+["Lost and Found","A shepherd left 99 sheep to find 1 lost one. A woman swept her whole house to find 1 lost coin. A son ran away and wasted all his money, but when he came home, his dad RAN to hug him and threw a party!",[["How many sheep did the shepherd have?","100","10","3"],["What did the woman lose?","A coin","A ring","A shoe"],["What did the dad do when his son came home?","Ran to hug him and threw a party","Got mad","Locked the door"]],"Lost and found! Hide a coin somewhere in the house. A brother, sister or parent hunts for it. When it's found, do a party dance.","15:7"],
+["The Rich Man and Lazarus","A rich man had fancy food every day. A poor man named Lazarus sat at his gate, so hungry, and dogs licked his sores. When they died, Lazarus was comforted with Abraham, and the rich man was not. Jesus said you can't serve God and money.",[["What licked Lazarus's sores?","Dogs","Cats","Lions"],["Where did Lazarus go when he died?","To be comforted with Abraham","To a palace","Into the sea"],["Can you serve God and money both?","No","Yes","Only on Tuesdays"]],"Give a little! Find a coin and put it in a jar to give to someone who needs it.","16:10"],
+["Say Thank You","Ten men with a terrible skin sickness shouted, 'Jesus, help us!' Jesus healed all ten. But only ONE came back to say thank you, and he wasn't even from Israel. Jesus also said to keep forgiving people who say sorry.",[["How many men were healed?","10","1","100"],["How many came back to say thank you?","1","10","5"],["How many times in a day should you forgive someone who says sorry?","7 times","Just once","Never"]],"Thank-you blitz! Say thank you to 10 different people (or thank God for 10 things) before bed.","17:15"],
+["Let the Children Come","People brought kids to Jesus, and the disciples said, 'Go away!' Jesus said, 'Let the children come to me!' A blind man shouted for Jesus even when people told him to hush, and Jesus made him see.",[["What did Jesus say about children?","Let them come to me","Send them home","They're too loud"],["What did the blind man ask for?","To see","Money","Food"],["Who kept bugging the judge?","A widow","A king","A dog"]],"Never-give-up prayer! Pick one thing to pray for every day this week. Make a tally mark each day you pray.","18:16"],
+["Zacchaeus Climbs a Tree","Zacchaeus was a short man who cheated people. He climbed a tree to see Jesus. Jesus said, 'Come down! I'm going to your house today!' Zacchaeus paid everyone back four times. Then Jesus rode into Jerusalem on a young donkey while people threw their coats on the road.",[["Why did Zacchaeus climb a tree?","He was short and wanted to see Jesus","To pick apples","To hide"],["What did Jesus ride into Jerusalem?","A young donkey","A horse","A camel"],["What did people put on the road?","Their coats","Rocks","Toys"]],"Zacchaeus fix-it! Give back something you borrowed, or say sorry for something you took or did.","19:10"],
+["The Coin Trap","Leaders tried to trap Jesus with a tricky question about taxes. Jesus held up a coin and asked, 'Whose picture is this?' 'Caesar's!' they said. Jesus said, 'Give Caesar what's his, and give God what's God's.'",[["Whose picture was on the coin?","Caesar's","Jesus'","A lion's"],["What should we give God?","What belongs to God, like our hearts","Nothing","Only money"],["In Jesus' story, what did the bad farmers do to the owner's son?","Killed him","Hugged him","Paid him"]],"Mirror check! Look in a mirror and say 3 things God made special about you. You carry God's picture, not Caesar's!","20:25"],
+["Two Tiny Coins","Rich people dropped lots of money into the temple box. Then a poor widow put in two tiny coins. Jesus said she gave MORE than all of them, because she gave everything she had.",[["How many coins did the widow give?","2","100","0"],["Why was hers the biggest gift?","She gave all she had","They were gold","She was rich"],["What did Jesus say will never pass away?","His words","The mountains","The temple"]],"Two-coin gift! Give something small that costs you something, like your dessert or your turn on a game.","21:33"],
+["The Last Supper","Jesus ate a special meal with his friends and shared bread and a cup. Then he prayed in a garden. Judas betrayed him with a kiss, and soldiers took Jesus away. Peter said three times, 'I don't know him!' and then a rooster crowed.",[["What did Jesus share at the last supper?","Bread and a cup","Pizza","Fish"],["How did Judas betray Jesus?","With a kiss","With a letter","With a shout"],["How many times did Peter say he didn't know Jesus?","3","1","10"]],"Remember meal! At dinner tonight, break bread together as a family and thank Jesus.","22:42"],
+["The Cross","Jesus was put on a cross even though he did nothing wrong. He prayed, 'Father, forgive them.' He promised a man next to him, 'Today you will be with me in paradise.' Jesus died, and his friends laid his body in a tomb cut in rock.",[["What did Jesus ask God to do for the people hurting him?","Forgive them","Punish them","Forget them"],["What did Jesus promise the man next to him?","You'll be with me in paradise","Nothing","A reward"],["Where was Jesus buried?","In a tomb cut in rock","In a field","In the sea"]],"Quiet thank you. Sit still with Mom or Dad for one minute and thank Jesus for loving you that much.","23:34"],
+["HE IS ALIVE!","Early Sunday morning, the women found the stone rolled away and the tomb EMPTY! Angels said, 'He is not here. He has risen!' Jesus walked with two friends, ate fish with his disciples to show he was really alive, and then went up to heaven.",[["What did the women find at the tomb?","The stone rolled away and the tomb empty","A locked door","Jesus sleeping"],["What did the angels say?","He is not here, he has risen!","Go home","Be quiet"],["What did Jesus eat to show he was alive?","Fish","Cake","Nothing"]],"Victory parade! Run around the house shouting 'He is risen!' Then tell someone the whole story of Luke in one minute.","24:6"]];
+// daughter: [title, brief, [[q, right, wrong, wrong]x3], fact, think, verse]
+const D=[
+["Case 1: The Silent Priest","An angel interrupts a priest at work, a mute man writes a name on a tablet, and a teenage girl says yes to the impossible.",[["Why was Zechariah unable to speak?","He doubted Gabriel's message","He was sick","He made a vow of silence"],["What did Zechariah write on a tablet?","His name is John","His name is Zechariah","Praise God"],["What did baby John do when Mary visited Elizabeth?","Leaped for joy inside Elizabeth","Cried","Nothing"]],"Priests were chosen by lot to burn incense in the temple. Many priests got that job only once in their whole life, so Zechariah's biggest day got even bigger.","Mary said 'I am the Lord's servant' without knowing how any of it would work out. When is it hard for you to trust God without seeing the whole plan?","1:37"],
+["Case 2: The Feeding Trough","An emperor's census moves a pregnant couple 90 miles, the first birth announcement goes to night-shift shepherds, and a 12-year-old goes missing for three days.",[["Why did Joseph and Mary go to Bethlehem?","Caesar Augustus ordered a census","To visit family","To find a doctor"],["Who was promised he'd see the Messiah before he died?","Simeon","Herod","Zechariah"],["Where did Mary and Joseph find 12-year-old Jesus?","In the temple courts asking questions","At a friend's house","In the market"]],"A manger was an animal feeding trough, often carved from stone. Shepherds were near the bottom of society, and they got the first announcement.","God told shepherds first, not kings. What does that tell you about who God pays attention to?","2:11"],
+["Case 3: Voice from the Sky","A desert preacher tells soldiers and tax collectors how to change, a dove lands, and a family tree runs all the way back to Adam.",[["What did John tell people with two shirts to do?","Share with someone who has none","Wash them","Sell one"],["What did John tell tax collectors?","Collect only what's required","Quit your job","Pray more"],["About how old was Jesus when his ministry began?","About 30","About 18","About 50"]],"Matthew traces Jesus' family back to Abraham, but Luke goes all the way back to Adam, as if to say Jesus came for every person on earth.","John told regular people to change everyday things like sharing and honesty. What's one everyday thing you could change?","3:22"],
+["Case 4: Three Tests","Forty days of hunger, three tests from the devil, a scroll from Isaiah, and a crowd that turns on Jesus at a cliff's edge.",[["What did the devil tell Jesus to turn into bread?","A stone","Sand","Water"],["Which prophet's scroll did Jesus read in Nazareth?","Isaiah","Jeremiah","Daniel"],["Why did his hometown get furious?","He said God's kindness reached outsiders too","He refused to heal anyone","He insulted the rabbi"]],"Synagogue scrolls were long rolls, so finding Isaiah 61 meant unrolling by hand to the exact spot. Jesus knew exactly where to go.","Jesus answered every temptation with Scripture. What's one verse you could keep ready for when you're tempted?","4:18"],
+["Case 5: Through the Roof","An all-night failure turns into a boat-sinking catch, a man with leprosy gets touched, and four friends dig through a roof.",[["What did Peter say after the huge catch?","Go away from me, I'm a sinful man","Let's sell these!","We need more boats"],["What did Jesus say first to the paralyzed man?","Your sins are forgiven","Get up and walk","Who brought you?"],["What was Levi's job?","Tax collector","Fisherman","Carpenter"]],"Roofs were flat, made of beams covered with branches and packed clay. Friends really could dig a hole big enough for a mat.","The friends couldn't heal their friend, but they could bring him to Jesus. Who could you bring to Jesus by praying for them this week?","5:31"],
+["Case 6: The Upside-Down Rules","An all-night prayer, twelve names, blessings for the poor, and a warning about building on sand.",[["What did Jesus do before choosing the twelve?","Prayed all night on a mountain","Asked the crowd to vote","Cast lots"],["What does Luke 6:31 tell us to do?","Treat others the way you want to be treated","Give to anyone who asks","Pray in secret"],["What did the wise builder do?","Dug deep and built on rock","Built on high ground","Used stone walls"]],"Galilee has dry riverbeds called wadis that can flood without warning in a storm. A house on sand there was a real risk.","Jesus says to love your enemies. Who is hard for you to love, and what's one kind thing you could do for them?","6:31"],
+["Case 7: The Uninvited Guest","A Roman officer sends a message, a funeral march stops cold, and a woman crashes a dinner party with a jar of perfume.",[["Why was Jesus amazed at the centurion?","His faith was greater than anyone's in Israel","He was very rich","He was Jewish"],["What did John the Baptist's followers ask Jesus?","Are you the one who is to come?","Where are you going?","Can we follow you?"],["In Jesus' story of two debtors, who loves more?","The one forgiven more","The one who owed less","The richer one"]],"A centurion commanded about 100 Roman soldiers. Many Jews saw Romans as enemies, but this one had built a synagogue for the town.","The woman didn't care what anyone at the dinner thought. What would loving Jesus that boldly look like for you?","7:47"],
+["Case 8: Four Soils and a Storm","Seeds on four kinds of ground, a storm on the lake, a man living among tombs, and two daughters healed on the same day.",[["In the parable, what is the seed?","The word of God","Money","Faith"],["How old was Jairus's daughter?","12","7","16"],["What did Jesus ask after the woman touched him?","Who touched me?","Why are you here?","Are you healed?"]],"The Sea of Galilee sits about 700 feet below sea level with hills all around, so cold winds can rush down and whip up storms in minutes.","Which soil are you most like right now, and why?","8:15"],
+["Case 9: The Mountain Glow","A lunch that feeds thousands, Peter's big answer, and two famous visitors from long ago on a mountaintop.",[["Who did Peter say Jesus was?","God's Messiah","Elijah","John the Baptist"],["Who appeared with Jesus on the mountain?","Moses and Elijah","Abraham and David","Isaiah and Jonah"],["What did God's voice say?","This is my Son, listen to him","Build three tents","Go down the mountain"]],"Luke counts about 5,000 men. Women and children weren't in the count, so the real crowd was probably much bigger.","Jesus asked, 'Who do you say I am?' How would you answer, in your own words?","9:20"],
+["Case 10: The Shocking Hero","A lawyer asks a trick question, two religious leaders cross the road, and an outsider becomes the hero.",[["What question led to the Good Samaritan story?","Who is my neighbor?","How do I pray?","What is the greatest law?"],["What did the Samaritan pay the innkeeper?","Two silver coins","Ten gold coins","Nothing"],["What did Jesus say Mary chose?","The better thing","The easy thing","The wrong thing"]],"Jews and Samaritans had disliked each other for hundreds of years. Making a Samaritan the hero would have shocked everyone listening.","Are you more like Martha or Mary? What distracts you from listening to Jesus?","10:27"],
+["Case 11: Knock at Midnight","A prayer the whole world now knows, a neighbor who won't stop knocking, and the sign of Jonah.",[["What did Jesus say a father wouldn't give a son who asks for a fish?","A snake","A stone","Bread"],["Ask, seek, and what?","Knock","Wait","Listen"],["What sign did Jesus say his generation would get?","The sign of Jonah","The sign of Moses","No sign"]],"Many families slept together on mats in one room. Getting up at midnight meant waking the whole household, which is why the neighbor said no at first.","Write your own version of the Lord's Prayer, in your own words.","11:9"],
+["Case 12: The Barn Builder","A farmer plans for a long, easy retirement, God calls him a fool that very night, and Jesus points at birds and flowers.",[["What did God call the rich man?","You fool","Wise servant","Blessed one"],["How many sparrows sold for two pennies?","Five","Two","Ten"],["Where is your heart, according to Jesus?","Where your treasure is","In heaven","In your chest"]],"Ravens were 'unclean' birds under Jewish law, and Jesus still picked them as his example of how God takes care of creatures.","What do you worry about most? Write it down and pray about it.","12:34"],
+["Case 13: Eighteen Years","A fig tree gets one more chance, a woman stands straight after 18 years, and a narrow door.",[["What did the gardener ask for the fig tree?","One more year","To cut it down","More water"],["Who complained about the healing?","The synagogue leader","The disciples","The woman's family"],["What door did Jesus talk about?","The narrow door","The golden door","The open door"]],"A mustard seed is only about 1 to 2 millimeters wide, but the plant can grow taller than a grown man.","The fig tree got another year. Where has God been patient with you?","13:18"],
+["Case 14: The Seating Chart","A dinner party where guests fight for the best seats, a banquet full of excuses, and a builder who forgot to count the cost.",[["Who does Jesus say to invite to a feast?","The poor, blind, and disabled","Your rich friends","Only family"],["What should a builder do before building a tower?","Count the cost","Hire helpers","Pray for rain"],["What happens to salt that loses its saltiness?","It's useless","It turns sweet","It grows back"]],"Hosts sent a second invite when the meal was ready. Refusing at that point was a public insult to the host.","Who at school or church might feel left out? How could you include them?","14:11"],
+["Case 15: Three Lost Things","A sheep, a coin, and a son, and a party every time one is found. But the older brother refuses to come inside.",[["What job did the younger son end up doing?","Feeding pigs","Selling fish","Building houses"],["Why was the older brother angry?","His father threw a party for his brother","He lost his inheritance","He was sick"],["Who was Jesus telling these stories to?","Leaders who complained he ate with sinners","Only his disciples","Children"]],"Pigs were unclean animals for Jewish people. Feeding them was about as low as a Jewish son could fall.","Are you more like the younger son or the older brother right now? Why?","15:20"],
+["Case 16: The Gate","A dishonest manager plays it smart, and a rich man and a beggar trade places after death.",[["What did the dishonest manager do?","Cut people's debts to make friends","Ran away","Paid back everything"],["What did the rich man ask Abraham to do?","Send Lazarus to warn his brothers","Bring him water only","Let him go free"],["Abraham said even what wouldn't convince the brothers?","Someone rising from the dead","An angel","A flood"]],"Lazarus is the only character in any of Jesus' parables who has a name.","Whoever is faithful with little is faithful with much. What small thing can you be faithful with this week?","16:10"],
+["Case 17: The Tenth Leper","Ten men shout from a distance, all ten are healed on the way, and only one turns around.",[["Where was the man who came back from?","Samaria","Jerusalem","Rome"],["Faith as small as a mustard seed could uproot what?","A mulberry tree","A mountain","A house"],["Jesus compared his coming to the days of which two people?","Noah and Lot","Moses and Aaron","David and Saul"]],"People with leprosy had to live apart and call out 'unclean' so others stayed away. Being healed meant getting their families back.","Write a list of 10 things you're thankful for.","17:15"],
+["Case 18: Two Prayers","A widow who won't quit, two men praying at the temple, a camel and a needle, and a blind man who won't be quiet.",[["Which man went home right with God?","The tax collector","The Pharisee","Neither"],["What did Jesus tell the rich ruler to do?","Sell everything, give to the poor, follow me","Pray more","Give 10%"],["What's easier than a rich person entering God's kingdom?","A camel through the eye of a needle","Climbing a mountain","Crossing the sea"]],"Jericho is one of the oldest cities on earth and sits around 850 feet below sea level.","The tax collector prayed 'God, have mercy on me, a sinner.' Why do you think that prayer pleased God?","18:14"],
+["Case 19: The Tree and the Donkey","A tax collector in a sycamore tree, a story about ten servants and money, and a crowd shouting as Jesus rides in.",[["What did Zacchaeus promise?","Give half to the poor and repay four times","Quit his job","Leave town"],["What did Jesus say the stones would do if the crowd stayed quiet?","Cry out","Crumble","Roll away"],["What did Jesus do in the temple?","Drove out the sellers","Taught the priests","Counted the money"]],"Luke mentions cloaks spread on the road but no palm branches. The palms come from John's Gospel.","Zacchaeus changed the day Jesus came to his house. What would change if Jesus came to your house today?","19:10"],
+["Case 20: The Coin Trap","Leaders demand to know Jesus' authority, a story about killer tenants, and a trick question about taxes.",[["Who is the 'son' in the vineyard story?","Jesus","John the Baptist","Moses"],["What trap did the spies set?","Asking if it's right to pay taxes to Caesar","Asking him to heal on the Sabbath","Asking him to fight"],["Which group didn't believe in resurrection?","The Sadducees","The Pharisees","The disciples"]],"A denarius was about a day's pay for a worker and carried Caesar's face and title on it.","Coins carry Caesar's image. People carry God's image. What does it mean to give God what is God's?","20:25"],
+["Case 21: Two Tiny Coins","A widow's gift, a prediction about the temple, and signs of the end.",[["What did Jesus predict about the temple?","Not one stone would be left on another","It would get bigger","It would last forever"],["What should followers do when arrested for him?","Not worry about what to say","Run away","Hire a lawyer"],["What do fig tree leaves show?","Summer is near","Winter is coming","Rain is coming"]],"The Romans destroyed the temple in AD 70, about 40 years after Jesus said this.","The widow gave out of very little. What could you give even though you don't have much?","21:4"],
+["Case 22: The Kiss","A Passover meal, a prayer so intense his sweat falls like blood, a healed ear, and a rooster.",[["What did Jesus pray on the Mount of Olives?","Not my will, but yours be done","Save me now","Punish them"],["What did Jesus heal during his arrest?","A servant's ear","Peter's hand","A soldier's eye"],["What happened right after the rooster crowed?","Jesus looked at Peter, and Peter cried","Peter ran to Jesus","The soldiers left"]],"Luke was a doctor, and he's the only Gospel writer who mentions Jesus' sweat falling like drops of blood.","Peter failed big, but Jesus had already prayed for him (22:32). How does it feel that Jesus prays for you before you mess up?","22:32"],
+["Case 23: Not Guilty","Pilate finds no crime, a stranger carries the cross, a criminal asks to be remembered, and a soldier sees the truth.",[["Who carried Jesus' cross?","Simon from Cyrene","Peter","Joseph"],["What did the centurion say?","Surely this was a righteous man","Let him go","He's a criminal"],["Who buried Jesus?","Joseph of Arimathea","Pilate","Mary"]],"Luke records Pilate declaring Jesus innocent three times before giving in to the crowd.","Jesus forgave people while on the cross. Is there someone you need to forgive?","23:43"],
+["Case 24: Case Closed","Spices, an empty tomb, two angels, a stranger on the road to Emmaus, and fish eaten by a man who was dead.",[["What town were the two disciples walking to?","Emmaus","Bethany","Nazareth"],["When did they recognize Jesus?","When he broke the bread","When he said his name","When he showed his hands"],["How does Luke's book end?","Jesus is taken up into heaven","Jesus goes fishing","The disciples go home"]],"Luke wrote a second book called Acts, and it starts right where this chapter ends.","You read the whole book of Luke! Which story will you never forget, and why?","24:6"]];
+CARDS.push(["🎄","Christmas Morning"]);TEASE[23]="Christmas morning: a bonus chapter for the whole family!";TEASE.push("");
+const SECRET=["JESUS IS ALIVE AND HE LOVES ME","CAME TO SEEK AND SAVE THE LOST"];
+S.push(["Christmas Morning: The Night He Came","Go back to where it all started.",[],"","2:11"]);D.push(["Bonus Case: The Night He Came","Go back to where it all started. Read it out loud with your family.",[],"","","2:11"]);
+const AV=["🧭","🔎"],DEF=["Bailey","Elena Faith"];
+const KEY="lukeCountdown1",FAMILY_CODE="JESUS48C3";
+const AVD=[{v:2,skin:"b",hair:"curly",hc:"#4a2e17",robe:"#3aa76d",outfit:"hoodie",voice:"rounded"},{v:2,skin:"b",hair:"curlylong",hc:"#4a2e17",robe:"#7b3fa0",outfit:"hoodie",voice:"glassy"}];
+let st={p:0,k:0,kids:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.kids)st=s}catch(e){}
+function fix(){if(!Array.isArray(st.kids))st.kids=[];if(typeof st.p!=="number")st.p=0;st.kids.forEach((K,i)=>{K.lv=K.lv?1:0;K.av=(K.av&&K.av.v===2)?K.av:{...AVD[K.lv]};K.done=K.done||{};K.gems=K.gems||{};K.spar=K.spar||{};K.notes=K.notes||{};K.early=K.early||{}})}fix();if(st.p>=st.kids.length)st.p=0;st.k=st.kids[st.p]?st.kids[st.p].lv:0;
+let dbRef=null,TTS=null;
+function webTTS(){const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return null;let lineCb=()=>{},stopped=false;const PV={buttery:[1,1],airy:[1.35,1.03],glassy:[1.2,1],rounded:[.75,.95]};
+ const pick=()=>{const vs=ss.getVoices().filter(v=>/^en/i.test(v.lang));return vs.find(v=>/Samantha|Karen|Moira|Daniel|Ava|Allison/i.test(v.name))||vs[0]||null};
+ const one=(text,voice,rate,id)=>new Promise((res,rej)=>{const u=new SpeechSynthesisUtterance(text);const p=PV[voice]||PV.buttery;u.pitch=p[0];u.rate=(rate||1)*p[1]*.95;u.lang="en-US";const v=pick();if(v)u.voice=v;u.onstart=()=>lineCb({id});u.onend=()=>res();u.onerror=e=>rej({code:"stopped"});ss.speak(u)});
+ return {web:1,onLine(cb){lineCb=cb},stop(){stopped=true;ss.cancel()},async speak(x,o={}){ss.cancel();stopped=false;const lines=Array.isArray(x)?x:[{text:x,voice:o.voice}];for(const l of lines){if(stopped)throw {code:"viewer_stopped"};await one(l.text,l.voice||o.voice,o.rate,l.id)}}}}
+function bindTTS(t){if(!t)return;TTS=t;t.onLine(({id})=>{const pid=String(id||"").replace(/b\d+$/,"");document.querySelectorAll(".tale p,.pn").forEach(p=>p.classList.toggle("reading",p.id===pid));const p=pid&&document.getElementById(pid);if(p)p.scrollIntoView({behavior:"smooth",block:"center"})})}
+try{bindTTS(webTTS())}catch(e){}
+
+const RANK=[["Sand Scout","Trail Tracker","Desert Ranger","Map Master","Legend of Luke"],["Rookie","Junior Detective","Inspector","Chief Inspector","Master Detective"]];
+const rank=k=>{const sc=doneN(k)*3+Object.keys(st.kids[k].spar||{}).length;return RANK[st.kids[k].lv][Math.min(4,Math.floor(sc/18))]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const kid=()=>st.kids[st.p];
+const name=p=>((st.kids[p]||{}).name||"").trim()||"Friend";
+const doneN=k=>Object.keys(st.kids[k].done).length;
+function merge(a,b){if(!b||!b.kids)return a;a.kids.forEach((K,i)=>{const R=b.kids[i]||{};K.done={...(R.done||{}),...K.done};K.gems={...(R.gems||{}),...K.gems};K.spar={...(R.spar||{}),...(K.spar||{})};K.early={...(R.early||{}),...K.early};const n={...(R.notes||{})};for(const c in K.notes)if(K.notes[c])n[c]=K.notes[c];K.notes=n;K.name=K.name||R.name||"";if(!K.av&&R.av)K.av=R.av});return a}
+let saving=Promise.resolve();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+ if(dbRef){saving=saving.then(async()=>{try{const r=await dbRef.get();const d=r&&typeof r.data==="function"?r.data():r;if(d&&d.json)merge(st,JSON.parse(d.json));await dbRef.set({json:JSON.stringify(st)})}catch(e){}})}}
+
+// which chapter is next and is it open today
+function openThrough(){const d=new Date();return d.getMonth()===11?Math.min(25,d.getDate()):25}
+function status(p){const n=doneN(p)+1;if(n>25)return{n:26,open:false,fin:true};const ot=openThrough();return{n,open:n<=ot||!!st.kids[p].early[n]}}
+function streak(k){const ds=Object.values(st.kids[k].done).sort();if(!ds.length)return 0;let s=1;for(let i=ds.length-1;i>0;i--){const a=new Date(ds[i]+"T12:00"),b=new Date(ds[i-1]+"T12:00");const g=Math.round((a-b)/864e5);if(g===1)s++;else if(g>1)break}return s}
+function letters(k){const m=SECRET[k],per=[];let i=0;for(const ch of m){if(ch!==" "){per.push(i)}i++}return per}// index of each letter
+function render(){
+ if(!st.kids.length){showSetup();return}
+ st.k=kid().lv;document.body.className="k"+st.k;
+ $("tabs").innerHTML=st.kids.map((K,p)=>`<button class="tab ${p===st.p?"on":""}" data-prof="${p}"><span class="av"><svg viewBox="-48 -150 96 156" width="40" height="64">${avatarP(K.av,0,0,1,0,"")}</svg></span><span><b>${esc(name(p))}</b><small>${K.lv?"Detective":"Explorer"} · ${Math.min(24,doneN(p))} of 24</small></span></button>`).join("")+`<button class="tab add" id="addkid"><span class="av">➕</span><span><b>Add a kid</b><small>Each kid gets their own adventure</small></span></button>`;
+ const s=status(st.p);
+ $("title").textContent=st.k===0?`${name(st.p)}'s Treasure Map`:`${name(st.p)}'s Case Files`;
+ $("stats").innerHTML=`<span class="pill">🏅 ${rank(st.p)}</span><span class="pill">⭐ ${Math.min(24,doneN(st.p))}/24</span><span class="pill">🐦 ${Object.keys(kid().spar||{}).length}/24</span><span class="pill">🔥 ${streak(st.p)} day streak</span>`;
+ renderAv();
+ drawMap(s);
+ const go=$("go");
+ const ot=openThrough(),behind=Math.max(0,Math.min(ot,24)-doneN(st.p));
+ if(s.fin){go.textContent="Merry Christmas! Tap any stop to replay";go.disabled=true;$("key").style.display="none"}
+ else if(s.open){go.disabled=false;go.textContent=s.n===25?"🎄 Open the Christmas morning bonus!":(st.k===0?`Start today's adventure: Luke ${s.n}`:`Open today's case: Luke ${s.n}`);$("key").style.display="none"}
+ else{go.disabled=true;go.textContent=s.n===25?"🎄 Christmas bonus unlocks December 25":`Luke ${s.n} unlocks in ${untilMidnight()}`;$("key").style.display=""}
+ $("catch").textContent=behind>1?`Catching up: ${behind} chapters are ready. Read two or three a day until you reach today!`:"";
+ // secret
+ const m=SECRET[st.k],got=Math.min(24,doneN(st.p));let li=0;
+ $("sh").textContent=st.k===0?"The secret treasure message":"The hidden case code";
+ $("sn").textContent=got>=24?"You cracked it!":"Every chapter you finish reveals one letter. Finish all 24 to read the whole thing.";
+ $("secret").innerHTML=m.split(" ").map(w=>`<div class="word">${[...w].map(c=>{li++;return`<span class="lt ${li<=got?"got":""}">${li<=got?c:"?"}</span>`}).join("")}</div>`).join("");
+ const dn=doneN(st.p);$("proms").innerHTML=PROMISES.filter(p=>p.m<=dn).map(p=>{const kept=p.k<=dn;return`<div class="prom ${kept?"kept":""}"><span class="pi">${kept?"✅":"⏳"}</span><div><b>${esc(p.who)}:</b> "${esc(p.t)}"<br><small>Made in ${esc(p.mr)} · ${kept?"Kept in "+esc(p.kr):(p.k>24?"Kept in "+esc(p.kr):"Keep reading to see it kept!")}</small></div></div>`}).join("")||`<p class="note">Read Luke 1 to find the first promises.</p>`;
+ $("cards").innerHTML=CARDS.map((c,i)=>{const g=kid().done[i+1];return`<button class="card ${g?"got":"lock"}" data-ch="${i+1}" ${g?"":"disabled"}><span><span class="e">${g?c[0]:"❔"}</span>${g?esc(c[1]):"Luke "+(i+1)}</span></button>`}).join("");
+}
+const OPT={outfit:[["hoodie","Hoodie"],["robe","Bible-times robe"]],skin:[["e",SK.e],["a",SK.a],["b",SK.b],["c",SK.c],["d",SK.d]],hair:[["curly","Short curls"],["curlylong","Long curls"],["afro","Big puff"],["short","Short"],["spiky","Spiky"],["long","Long straight"],["pony","Ponytail"],["bun","Bun"],["braids","Braids"],["band","Headband"],["bald","Buzz"]],hat:[["","No hat"],["santa","Santa hat 🎅"],["beanie","Beanie"],["cap","Cap"],["flowers","Flowers"],["crown","Crown"]],glasses:[["","None"],["1","Glasses 👓"],["2","Sunglasses 😎"]],scarf:[["","No scarf"],["#d94b3b",""],["#3aa76d",""],["#ffd23f",""],["#3b6fb6",""]],hc:[["#5e3a1f",""],["#5a3a22",""],["#2b1b10",""],["#a0522d",""],["#e8b84a",""]],tips:[["","None"],["#b07a45",""],["#e8b84a",""]],clip:[["","None"],["#f0a5b5",""],["#ffd23f",""],["#39c6ff",""]],robe:[["#22304f",""],["#c76b6b",""],["#3aa76d",""],["#3b6fb6",""],["#ff5a5f",""],["#7b3fa0",""],["#f26b21",""]]};
+const LAB={hat:"Hat",scarf:"Scarf",glasses:"Glasses",item:"Gear (earn by reading!)",outfit:"Outfit",skin:"Skin",hair:"Hair",hc:"Hair color",tips:"Light ends",clip:"Hair clip",robe:"Color"};
+function avSvg(av,vb){return `<svg viewBox="${vb||"-48 -150 96 156"}">${avatarP(av,0,0,1,0,"")}</svg>`}
+function renderAv(){if(!kid())return;const av=kid().av;if($("avprevO")){$("avprevO").innerHTML=avSvg(av);$("avoptsO").innerHTML=avOptsHtml(av)}OPT.item=[["","None"]].concat(ITEMS.map(x=>[x[1],(doneN(st.p)>=x[0]?"":"🔒 ")+x[2]]));$("avprev").innerHTML=avSvg(av);$("avh").textContent=`${name(st.p)}'s character`;
+ $("avopts").innerHTML=avOptsHtml(av)}
+function avOptsHtml(av){return Object.keys(OPT).map(f=>`<b>${LAB[f]}</b><div class="chips">${OPT[f].map(([v,l])=>{const col=f==="skin"?l:(l?"":v);return`<button class="chip ${col?"sw":""} ${av[f]===v?"on":""}" data-av="${f}|${v}" ${col?`style="background:${col}"`:""} aria-label="${LAB[f]} ${f==="skin"?v:(l||v)}">${col?"":l}</button>`}).join("")}</div>`).join("")}
+function sayClue(){if(!TTS)return;const A=APOL[st.k][M.n],B=M.big;if(!A||!B)return;const t=B.i<A.clues.length?A.clues[B.i][2]:A.v;TTS.speak(t).catch(()=>{})}
+function showSetup(){M=null;$("dots").innerHTML="";$("ov").classList.add("show");$("ov").scrollTop=0;
+ $("stepbox").innerHTML=`<div class="step" style="text-align:center"><div class="gp" style="--r:-2deg;margin:0 0 12px"><svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice">${SCN.home().body}${avatarP({...AVD[0],skin:"c"},300,322,1.25,0,"")}</svg><div class="fx" style="left:50%;top:6%">WHOOSH!</div></div><h2>${st.kids.length?"Add another kid":"Who's reading?"}</h2><p>Type your name, then pick your adventure.</p><div class="namebox"><input id="newname" maxlength="20" placeholder="Your first name"></div>
+ <div class="picks lvp"><button class="pick" data-lv="0">🧭<b>Explorer</b><small>Ages 5 to 8. Short sentences, read-aloud, silly missions.</small></button><button class="pick" data-lv="1">🔎<b>Detective</b><small>Ages 9 to 12. The full story, case notes and evidence.</small></button></div></div>`;$("close").style.visibility=st.kids.length?"visible":"hidden"}
+function addKid(lv){const nm=($("newname").value||"").trim();if(!nm){const t=$("toast");t.textContent="Type your name first!";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500);buzz();$("newname").focus();return}
+ st.kids.push({name:nm,lv,av:{...AVD[lv]},done:{},early:{},notes:{},gems:{},spar:{}});st.p=st.kids.length-1;st.k=lv;document.body.className="k"+lv;save();fanfare();$("ov").scrollTop=0;
+ $("stepbox").innerHTML=`<div class="step" style="text-align:center"><p class="lab">Welcome, ${esc(nm)}!</p><h2>Make your character</h2><p>You'll show up inside every picture in the story!</p><div class="avprev" id="avprevO"></div><div id="avoptsO" style="text-align:left"></div><button class="go" id="avdone">Start my adventure! 🎄</button></div>`;renderAv();renderAv()}
+function drawGate(){const P=[["z1","FLASH!",[50,10,"Don't be afraid!"]],["b3","WHOA!",[30,8,"AAAH!"]],["b2","",[25,8,"Welcome, Jesus."]],["c9","WHOOSH!",[50,6,"You are my beloved Son!"]],["z5","",[50,6,"A GHOST?!"]],["b7","ZOOM!",[30,8,"HURRY!"]]];
+ $("gcol").innerHTML=P.map(([s,fx,b],i)=>`<div class="gp" style="--r:${[-5,4,-3,5,-4,3][i]}deg;animation-delay:${i*.12}s"><svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice">${SCN[s]().body}</svg><div class="bb im" style="left:${b[0]}%;top:${b[1]}%">${b[2]}</div>${fx?`<div class="fx" style="left:70%;top:62%">${fx}</div>`:""}</div>`).join("")}
+function gateOK(){try{return localStorage.getItem(KEY+"code")===FAMILY_CODE}catch(e){return true}}
+function untilMidnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const mins=Math.ceil((m-n)/6e4);const h=Math.floor(mins/60);return h?`${h}h ${mins%60}m`:`${mins}m`}
+function drawMap(s){
+ const box=$("map");const W=box.clientWidth||600,H=box.clientHeight||375;const tall=H>W;
+ const cols=tall?4:6,rows=24/cols,pts=[];
+ for(let i=0;i<24;i++){const r=Math.floor(i/cols);let c=i%cols;if(r%2)c=cols-1-c;const wob=Math.sin(i*1.7)*0.18;
+  pts.push([ (0.09+0.82*c/(cols-1))*W, (0.1+0.8*(r+wob*0.6)/(rows-1))*H ])}
+ let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<24;i++){const p=pts[i-1],q=pts[i];const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;d+=` Q${p[0]},${p[1]} ${mx},${my}`}d+=` T${pts[23][0]},${pts[23][1]}`;
+ const k=st.k,K=kid();
+ const deco=k===0?
+  `<circle cx="${W*.92}" cy="${H*.12}" r="${Math.min(W,H)*.07}" fill="#f26b21" opacity=".25"/><path d="M0 ${H*.97} Q${W*.25} ${H*.9} ${W*.5} ${H*.97} T${W} ${H*.95} V${H} H0Z" fill="var(--main)" opacity=".18"/><path d="M${W*.02} ${H*.5} l${W*.05} -${H*.09} l${W*.05} ${H*.09}Z" fill="var(--acc)" opacity=".18"/>`
+  :`<g opacity=".12" fill="var(--main)">${[...Array(18)].map((_,i)=>`<circle cx="${(i*137)%W}" cy="${(i*89)%H}" r="${2+i%3}"/>`).join("")}</g><rect x="${W*.03}" y="${H*.04}" width="${W*.94}" height="${H*.92}" rx="18" fill="none" stroke="var(--main)" stroke-width="2" stroke-dasharray="2 8" opacity=".4"/>`;
+ const p25=[pts[23][0],Math.max(H*.06,pts[23][1]-H*.14)];
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${deco}<path d="${d}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="8 10" stroke-linecap="round"/></svg>`+
+  pts.map((p,i)=>{const n=i+1,dn=K.done[n];let cls=dn?"done":(n===s.n?(s.open?"now":"wait"):"");
+   const me=(n===s.n||(s.fin&&n===24))?`<div class="me-map" style="left:${p[0]/W*100}%;top:calc(${p[1]/H*100}% - 18px)">${avSvg(K.av)}</div>`:"";
+   return me+`<button class="stop ${cls}" style="left:${p[0]/W*100}%;top:${p[1]/H*100}%" data-ch="${n}" ${dn||(n===s.n&&s.open)?"":"disabled"} aria-label="Luke ${n}">${dn?CARDS[i][0]:n}</button>`}).join("")+(()=>{const dn=K.done[25];const cls=dn?"done":(s.n===25?(s.open?"now":"wait"):"");return `<button class="stop xmas ${cls}" style="left:${p25[0]/W*100}%;top:${p25[1]/H*100}%" data-ch="25" ${dn||(s.n===25&&s.open)?"":"disabled"} aria-label="Christmas bonus">🎄</button>`})();
+}
+// ---------- mission flow ----------
+let M=null;
+function shuffle(a,seed){a=a.slice();let x=seed*9301+49297;for(let i=a.length-1;i>0;i--){x=(x*9301+49297)%233280;const j=Math.floor(x/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function open(n){const review=!!kid().done[n];M={n,review,step:0,read:review,verse:review,mission:review,q:[0,0,0],first:0};$("ov").classList.add("show");$("ov").scrollTop=0;step()}
+function steps(){if(M&&M.n===25)return ["read","reward"];const b=window.APOL&&APOL[st.k][M&&M.n]?["big"]:[];return st.k===0?["read","quiz",...b,"mission","reward"]:["read","quiz",...b,"think","reward"]}
+function step(){
+ const k=st.k,n=M.n,i=n-1,sn=steps()[M.step];
+ $("dots").innerHTML=steps().map((_,j)=>`<i class="${j<=M.step?"on":""}"></i>`).join("");
+ let h="";
+ if(sn==="read"){
+  const T=(window.STORY&&STORY[k]&&STORY[k][n])||null,HASC=!!(window.COMIC&&COMIC[n]);
+  const CM=window.COMIC&&COMIC[n]?renderComic(n,k,kid().av,kid().gems,kid().spar,name(st.p)):null;
+  let pi=0;const tale=CM?`<p class="hint">🐦 A little sparrow is hiding somewhere in this chapter. Can you find it?</p><p class="legend"><span class="bb lk demo">Solid bubble</span> = words from Luke &nbsp; <span class="bb im demo">Dashed bubble</span> = what we imagine they said</p>${TTS?`<button class="rd" id="readall">🔊 Read it to me</button>`:""}${CM}`:T?`<p class="hint">👆 Tap the people in the pictures to hear them talk. Find the hidden 💎 in every picture!</p>${TTS?`<button class="rd" id="readall">🔊 Read it to me</button>`:""}<div class="tale">${T.map(b=>b[0]==="@"?renderScene(b.slice(1),kid().av,kid().gems):`<p id="rp${pi++}">${esc(b)}</p>`).join("")}</div>`:"";
+  if(k===0){const c=S[i];h=`<div class="step"><div class="big">${CARDS[i][0]}</div><p class="lab">Luke chapter ${n}</p><h2>${esc(c[0])}</h2>${(T||HASC)?tale:`<p>${esc(c[1])}</p>`}
+   <button class="chk ${M.verse?"on":""}" data-t="verse"><span>${M.verse?"✓":""}</span>⭐ Bonus: find Luke ${c[4]} in your real Bible and read it out loud</button>
+   <button class="go" data-next>${n===25?"Open your Christmas present 🎁":"On to the quiz"}</button></div>`}
+  else{const c=D[i];h=`<div class="step"><p class="lab">Case file: Luke ${n}</p><h2>${esc(c[0])}</h2><p><b>The clues:</b> ${esc(c[1])}</p><p class="note">${(T||HASC)?"Read the whole case file below. Watch for these clues.":"Read the whole chapter in your Bible. It takes about 5 to 8 minutes. Watch for these clues."}</p>${tale}
+   <button class="chk ${M.verse?"on":""}" data-t="verse"><span>${M.verse?"✓":""}</span>⭐ Bonus evidence: find Luke ${c[5]} in your real Bible and copy it into your journal</button>
+   <button class="go" data-next>${n===25?"Open your Christmas present 🎁":"Start the investigation"}</button></div>`}
+ }
+ if(sn==="quiz"){const qs=(k===0?S:D)[i][2];
+  h=`<div class="step"><p class="lab">${k===0?"Treasure quiz":"Interrogation"}</p><h2>${k===0?"Can you remember?":"Prove you read it"}</h2>`+
+  qs.map((q,j)=>{const o=shuffle(q.slice(1),n*7+j+k*3);return`<p class="q">${j+1}. ${esc(q[0])}</p><div class="opts">${o.map(a=>{const right=a===q[1];const solved=M.q[j]===2;return`<button class="opt ${solved&&right?"right":""}" data-q="${j}" data-r="${right?1:0}" ${solved?"disabled":""}>${esc(a)}</button>`}).join("")}</div>`}).join("")+
+  `<button class="go" data-next ${M.q.every(v=>v===2)?"":"disabled"}>${k===0?"Get your mission":"Next: think it through"}</button></div>`}
+ if(sn==="big"){const A=APOL[k][n];const used={};A.clues.forEach(c=>used[c[0]]=SCN[c[0]]());const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(used).map(key=>`<g id="sc-${key}">${used[key].body}</g>`).join("")}</defs></svg>`;const B=M.big||(M.big={pick:null,i:-1});
+  if(B.pick===null){h=`<div class="step game"><div class="big">${k===0?"🕵️":"🗄️"}</div><p class="lab">${k===0?"Is it TRUE?":"Evidence locker"}</p><h2>${esc(A.q)}</h2><p class="q">${k===0?"What do YOU think?":"Your first instinct?"}</p><div class="picks"><button class="pick" data-pick="0">🤥<b>Made up</b></button><button class="pick" data-pick="1">✅<b>Really happened</b></button></div></div>`}
+  else if(B.i<A.clues.length){const c=A.clues[B.i];h=`<div class="step game"><p class="lab">${k===0?"Clue":"Exhibit"} ${B.i+1} of ${A.clues.length}</p>${DEFS}<div class="clue">${clueSvg(c,kid().av)}<p>${esc(c[2])}</p></div><button class="go" id="nextclue">${B.i<A.clues.length-1?(k===0?"Next clue 🔍":"Next exhibit"):(k===0?"What's the verdict? 🔨":"Reach a verdict")}</button></div>`}
+  else{h=`<div class="step game" style="text-align:center"><div class="stamp">${k===0?"TRUE!":"VERIFIED"}</div><h2>${esc(A.v)}</h2><p class="pray">🙏 ${esc(A.p)}</p><p style="font-weight:800">💬 ${esc(A.ask)}</p><button class="go" data-next>${k===0?"Get your mission":"Next: your journal"}</button></div>`}
+ }
+ if(sn==="mission"){const c=S[i];h=`<div class="step"><div class="big">🎯</div><p class="lab">Today's secret mission</p><h2>Mission ${n}</h2><p style="font-size:19px">${esc(c[3])}</p>
+  <button class="chk ${M.mission?"on":""}" data-t="mission"><span>${M.mission?"✓":""}</span>Mission complete!</button>
+  <button class="go" data-next ${M.mission?"":"disabled"}>Open your treasure</button></div>`}
+ if(sn==="think"){const c=D[i];const v=kid().notes[n]||"";h=`<div class="step"><p class="lab">Did you know?</p><p>${esc(c[3])}</p><p class="lab">Detective's journal</p><p style="font-weight:700">${esc(c[4])}</p>
+  <textarea id="note" placeholder="Write your answer here...">${esc(v)}</textarea><p class="note">Your journal saves with your case file. Share it with Mom or Dad if you want.</p>
+  <button class="go" data-next ${v.trim().length>=10?"":"disabled"} id="thinkgo">Close the case</button></div>`}
+ if(sn==="reward"){const c=CARDS[i];const per=letters(k);const letter=SECRET[k][per[i]];const stars=Math.max(1,M.first);
+  if(!M.review&&!kid().done[n]){kid().done[n]=today();save()}
+  const last=n===25,kept=PROMISES.filter(p=>p.k===n&&p.ms),gears=M.review?[]:ITEMS.filter(x=>x[0]===n);
+  const S2=M.slides||(M.slides=["card",...(M.review||n===25?[]:["stars"]),...(n<=24?["letter"]:[]),...kept.map((_,j)=>"p"+j),...gears.map((_,j)=>"g"+j),"next"]);
+  const r=M.rw||0,cur=S2[r];const nxt=`<button class="go big2" id="rwnext">${r<S2.length-1?"Next ➜":"Back to the "+(k===0?"map":"case board")}</button>`;
+  const dots=`<div class="rdots">${S2.map((_,j)=>`<i class="${j<=r?"on":""}"></i>`).join("")}</div>`;
+  const used={};kept.forEach(p=>{used[p.ms]=1;used[p.ks]=1});const DEFS=Object.keys(used).length?`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(used).map(key=>`<g id="sc-${key}">${SCN[key]().body}</g>`).join("")}</defs></svg>`:"";
+  let body="",line="";
+  if(cur==="card"){line=`You got the ${c[1]} card!`;body=`<p class="lab">${M.review?"Card "+n:(k===0?"Treasure unlocked!":"Case closed!")}</p><div class="flip big3" id="flip"><div class="fin"><div class="face back">${k===0?"🧭":"🔎"}</div><div class="face front"><div><span class="e">${c[0]}</span>${esc(c[1])}<br><small>Luke ${n}</small></div></div></div></div><h2 class="say1">${M.review?"Your card":"NEW CARD!"}</h2>`}
+  if(cur==="stars"){line=stars===3?"Perfect quiz! Three stars!":`You got ${stars} ${stars===1?"star":"stars"}!`;body=`<p class="lab">Quiz stars</p><div class="stars3">${[0,1,2].map(j=>`<span class="${j<stars?"on":""}" style="animation-delay:${.25+j*.35}s">★</span>`).join("")}</div><h2 class="say1">${stars===3?"PERFECT!":"Nice work!"}</h2>`}
+  if(cur==="letter"){line=`Secret letter number ${n} is ${letter}!`;let li=0;body=`<p class="lab">${k===0?"Secret treasure message":"Hidden case code"}</p><div class="biglt">${letter}</div><div class="secret sm">${SECRET[k].split(" ").map(w=>`<div class="word">${[...w].map(ch=>{li++;return`<span class="lt ${li<=n?"got":""} ${li===n?"newl":""}">${li<=n?ch:"?"}</span>`}).join("")}</div>`).join("")}</div><h2 class="say1">${24-n} letters to go!</h2>`}
+  if(cur&&cur[0]==="p"){const p=kept[+cur.slice(1)];line=k===0?`${p.bm} And it happened! ${p.bk} God kept his promise!`:`${p.who}: ${p.t} Kept in ${p.kr}.`;body=`${DEFS}<div class="stamp pstamp">PROMISE KEPT!</div><div class="mk"><div><svg viewBox="${p.mv}" preserveAspectRatio="xMidYMid slice"><use href="#sc-${p.ms}"/></svg><p>${esc(k===0?p.bm:p.who+": \""+p.t+"\"")}</p><small>${esc(p.mr)}</small></div><div class="arr">➜</div><div><svg viewBox="${p.kv}" preserveAspectRatio="xMidYMid slice"><use href="#sc-${p.ks}"/></svg><p>${esc(k===0?p.bk:"Kept!")}</p><small>${esc(p.kr)}</small></div></div><p class="ref big4">And God kept his promise.</p>`}
+  if(cur&&cur[0]==="g"){const g=gears[+cur.slice(1)];const prev={...kid().av,item:g[1]};line=`New gear! You unlocked the ${g[2]}!`;body=`<p class="lab">New gear unlocked!</p><div class="gearshow">${avSvg(prev,"-120 -200 240 210")}</div><h2 class="say1">${esc(g[2])}</h2><button class="go" id="wear" data-item="${g[1]}">${kid().av.item===g[1]?"Wearing it! ✓":"Wear it now! 🎒"}</button>`}
+  if(cur==="next"){line=last?"Merry Christmas! You read the whole story of Jesus!":`Tomorrow, Luke ${n+1}. ${TEASE[i]}`;body=last?`<div class="biglock">🎄</div><h2 class="say1">Merry Christmas, ${esc(name(st.p))}!</h2><div class="teaser">You read the whole story of Jesus, from the angel's surprise to the empty tomb. The secret message: <b>${SECRET[k]}</b>. Luke wrote a part two called Acts!</div>`:`<div class="biglock">🔒</div><p class="lab">Tomorrow: Luke ${n+1}</p><h2 class="say1 tease2">${esc(TEASE[i])}</h2><p class="note">Unlocks in ${untilMidnight()}</p>`}
+  M.rline=line;h=`<div class="step rwslide" style="text-align:center">${dots}${body}${nxt}</div>`;
+  if(cur==="card")setTimeout(()=>{const f=$("flip");if(f&&!f.classList.contains("open")){f.classList.add("open");if(!M.review){boom()}else fanfare()}},700);
+  if(cur==="stars")setTimeout(()=>[0,1,2].slice(0,stars).forEach(j=>setTimeout(ding,j*350)),250);
+  if(cur&&cur[0]==="p")setTimeout(fanfare,200);
+  if(cur==="next"&&last)setTimeout(boom,300)}
+ $("stepbox").innerHTML=h;
+}
+// ---------- sound and confetti ----------
+let ac=null;
+function tone(fr,t0,dur){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=fr;g.gain.setValueAtTime(.18,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+dur);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+dur)}catch(e){}}
+const ding=()=>{tone(660,0,.15);tone(990,.1,.25)},buzz=()=>tone(160,0,.2),fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.35));
+function boom(){fanfare();if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+ const cols=["#f26b21","#0e6e74","#ff5a5f","#ffd23f","#7b3fa0","#2fa36b"];const P=[...Array(160)].map(()=>({x:c.width/2,y:c.height*.4,vx:(Math.random()-.5)*16,vy:Math.random()*-16-4,r:Math.random()*6+4,c:cols[Math.floor(Math.random()*6)],a:Math.random()*6}));
+ let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<150)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
+// ---------- events ----------
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.prof!==undefined){st.p=+t.dataset.prof;st.k=kid().lv;save();render();return}
+ if(t.id==="addkid"){showSetup();return}
+ if(t.id==="avdone"){$("ov").classList.remove("show");$("close").style.visibility="visible";render();window.scrollTo(0,0);return}
+ if(t.id==="gok"){if(($("gcode").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"")===FAMILY_CODE){try{localStorage.setItem(KEY+"code",FAMILY_CODE)}catch(e){}$("gate").classList.remove("show");fanfare();render()}else{buzz();$("gcode").value="";$("gcode").placeholder="Try again"}return}
+ if(t.dataset.lv!==undefined){addKid(+t.dataset.lv);return}
+ if(t.classList.contains("stop")||t.classList.contains("card")){open(+t.dataset.ch);return}
+ if(t.id==="go"){const s=status(st.p);if(s.open)open(s.n);return}
+ if(t.id==="close"){$("ov").classList.remove("show");render();return}
+ if(t.dataset.t){M[t.dataset.t]=!M[t.dataset.t];if(M[t.dataset.t])ding();step();return}
+ if(t.dataset.q!==undefined){const j=+t.dataset.q;if(t.dataset.r==="1"){if(M.q[j]===0)M.first++;M.q[j]=2;ding();step()}else{M.q[j]=M.q[j]||1;t.classList.add("wrong");t.disabled=true;buzz()}return}
+ if(t.dataset.next!==undefined){M.step++;$("ov").scrollTop=0;step();return}
+ if(t.dataset.done!==undefined){$("ov").classList.remove("show");render();return}
+});
+document.addEventListener("click",e=>{
+ const cv=e.target.closest(".cover");if(cv){cv.classList.add("gone");fanfare();setTimeout(()=>cv.remove(),600);return}
+ const spb=e.target.closest(".spar");if(spb){const nn=spb.dataset.n;kid().spar=kid().spar||{};kid().spar[nn]=1;save();fanfare();const t=$("toast");t.innerHTML="🐦 <b>You found the sparrow!</b> Jesus said God never forgets even one sparrow, and you matter even more (Luke 12:6-7).";t.classList.add("show");clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove("show"),6000);if(TTS)TTS.speak("You found the sparrow! God never forgets even one sparrow, and you matter even more.").catch(()=>{});spb.remove();return}
+ const pk=e.target.closest("[data-pick]");if(pk){M.big.pick=+pk.dataset.pick;M.big.i=0;ding();step();sayClue();return}
+ if(e.target.closest("#rwnext")){if((M.rw||0)>=M.slides.length-1){$("ov").classList.remove("show");render();return}M.rw=(M.rw||0)+1;$("ov").scrollTop=0;step();if(TTS&&M.rline)TTS.speak(M.rline).catch(()=>{});return}
+ const wr=e.target.closest("#wear");if(wr){kid().av.item=wr.dataset.item;save();fanfare();wr.textContent="Wearing it! ✓";return}
+ if(e.target.closest("#nextclue")){M.big.i++;if(M.big.i>=APOL[st.k][M.n].clues.length){fanfare();boom()}else ding();step();sayClue();return}
+ const g=e.target.closest(".gem");if(g){const key=g.dataset.gem;kid().gems[key]=1;save();fanfare();const w=g.closest(".scw"),r=g.getBoundingClientRect(),wr=w.getBoundingClientRect();const f=document.createElement("div");f.className="found";f.textContent="+1 💎";f.style.left=(r.left+r.width/2-wr.left)+"px";f.style.top=(r.top-wr.top)+"px";w.appendChild(f);g.remove();setTimeout(()=>f.remove(),1300);return}
+ const who=e.target.closest(".who");if(who){const w=who.closest(".scw");w.querySelectorAll(".bub").forEach(b=>b.remove());const r=who.getBoundingClientRect(),wr=w.getBoundingClientRect();const b=document.createElement("div");b.className="bub";b.textContent=who.dataset.say;const cx=Math.min(Math.max(r.left+r.width/2-wr.left,90),wr.width-90);b.style.left=cx+"px";b.style.top=Math.max(r.top-wr.top,60)+"px";w.appendChild(b);setTimeout(()=>b.remove(),3800);
+  if(TTS){TTS.speak(who.dataset.say,{voice:who.dataset.v||"buttery"}).catch(()=>{})}else ding();return}
+ const ab=e.target.closest("[data-av]");if(ab){const [f,v]=ab.dataset.av.split("|");if(f==="item"&&v){const it=ITEMS.find(x=>x[1]===v);if(it&&doneN(st.p)<it[0]){const t=$("toast");t.innerHTML=`🔒 Finish Luke ${it[0]} to unlock the ${esc(it[2])}!`;t.classList.add("show");clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove("show"),3500);buzz();return}}kid().av[f]=v;save();ding();renderAv();drawMap(status(st.p));return}
+ const pb=e.target.closest("[data-pin]");if(pb){const v=pb.dataset.pin;if(v==="x"){$("pin").classList.remove("show");return}if(v==="ok"||pinv.length>=4){}else{pinv+=v;drawPin()}if(pinv.length===4){if(pinv==="2406"){const s=status(st.p);kid().early[s.n]=true;save();ding();$("pin").classList.remove("show");render()}else{buzz();pinv="";drawPin()}}return}
+ const bb=e.target.closest(".bb");if(bb){bb.classList.remove("pop2");void bb.offsetWidth;bb.classList.add("pop2");if(TTS)TTS.speak(bb.dataset.say,{voice:bb.dataset.v||"buttery"}).catch(()=>{});else ding();return}
+ const wb=e.target.closest(".w");if(wb){const w=wb.dataset.w,d=defOf(w);const t=$("toast");t.innerHTML=`<b>${esc(w)}</b> means ${esc(d)}`;t.classList.add("show");clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove("show"),4500);if(TTS)TTS.speak(`${w}. ${w} means ${d}.`).catch(()=>{});else ding();return}
+ if(e.target.closest("#reveal")){M.rev=1;fanfare();step();return}
+ const ra=e.target.closest("#readall");if(ra&&TTS){if(ra.dataset.on){TTS.stop();return}const pns=[...document.querySelectorAll(".pn")],ps=pns.length?pns:[...document.querySelectorAll(".tale p")];const lines=[];ps.forEach(p=>{if(p.classList.contains("pn")){lines.push({text:p.dataset.cap,id:p.id});if(p.dataset.th)lines.push({text:p.dataset.th,id:p.id+"b9"});p.querySelectorAll(".bb").forEach((b,j)=>lines.push({text:b.dataset.say,id:p.id+"b"+j,voice:b.dataset.v||"buttery"}))}else lines.push({text:p.textContent,id:p.id})});ra.dataset.on=1;ra.textContent="⏹ Stop reading";
+  TTS.speak(lines,{rate:st.k===0?.92:1}).catch(()=>{}).finally(()=>{document.querySelectorAll(".reading").forEach(p=>p.classList.remove("reading"));ra.textContent="🔊 Read it to me";delete ra.dataset.on});return}
+});
+document.addEventListener("click",e=>{const f=e.target.closest("#flip");if(f){f.classList.toggle("open");ding()}});
+document.addEventListener("input",e=>{if(e.target.id==="note"){kid().notes[M.n]=e.target.value;$("thinkgo").disabled=e.target.value.trim().length<10;clearTimeout(window._nt);window._nt=setTimeout(save,600)}
+ });
+// parent key: hold 2 seconds
+let hold=null;const kb=$("key");
+const startHold=()=>{kb.textContent="Keep holding...";hold=setTimeout(()=>{kb.textContent="Parent key: hold to unlock early";openPin()},2000)};
+let pinv="";function openPin(){pinv="";$("pin").classList.add("show");drawPin()}function drawPin(){$("pind").textContent="●".repeat(pinv.length)+"○".repeat(4-pinv.length)}
+const endHold=()=>{clearTimeout(hold);kb.textContent="Parent key: hold to unlock early"};
+kb.addEventListener("pointerdown",startHold);["pointerup","pointerleave","pointercancel"].forEach(ev=>kb.addEventListener(ev,endHold));
+const ro=new ResizeObserver(()=>{if(kid())drawMap(status(st.p))});ro.observe($("map"));
+setInterval(()=>{if(!$("ov").classList.contains("show"))render()},60000);
+if(!gateOK()){$("gate").classList.add("show");drawGate()}render();
+// sync progress across devices when the page can save to the account
+(async()=>{try{if(!window.claude)return;const t=await claude.use("tts");if(t){bindTTS(t);if($("ov").classList.contains("show")&&M&&M.step===0)step()}}catch(e){}})();
+
+}
+</script>
+</body>
+</html>
