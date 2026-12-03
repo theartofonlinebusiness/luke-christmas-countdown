@@ -386,7 +386,7 @@ var GEMKEY={z1b:"z1",z1a:"z1x"};
 // ---------- graphic novel panels ----------
 // vb helpers: W wide, Z(cx,cy,w) wide zoom, C(x,feetY) face close-up, M(x,feetY) medium
 var W="0 0 600 340";function Z(cx,cy,w){const h=w*340/600;return `${cx-w/2} ${cy-h/2} ${w} ${h}`}function C(x,y){return `${x-62} ${y-205} 124 166`}function M(x,y){return `${x-100} ${y-225} 200 268`}
-// panel: s scene, v viewBox, b=[bailey caption or null], e=[elena caption or null], bub=[[x%,y%,text,tail,voice]], fx=[x%,y%,text]
+// panel: s scene, v viewBox, b=[younger-kid caption or null], e=[older-kid caption or null], bub=[[x%,y%,text,tail,voice]], fx=[x%,y%,text]
 var COMIC={};
 var WORDS={1:[["priest","a man whose job was to serve God at the temple","z1a",C(200,300)],["temple","God's special house in Jerusalem where people worshiped","z0","110 40 380 215"],["incense","something that makes sweet-smelling smoke when you burn it","z1a","240 150 120 160"],["angel","a messenger from God","z1",C(440,300)],["eyewitnesses","people who saw something happen with their own eyes","lk",C(250,320)]],
 2:[["census","an official count of all the people","b0","230 150 140 186"],["manger","a box that holds food for animals","b2","240 160 120 160"],["shepherds","people who take care of sheep","b3a",C(150,320)],["Savior","someone who rescues you","b2",C(300,330)],["Passover","a holiday remembering when God rescued his people from Egypt","b8",C(200,325)]]};
@@ -732,7 +732,7 @@ const ROBE=["#3aa76d","#3b6fb6","#c0392b","#7b3fa0","#e8a33a","#e86fa0"];
 function setup(){
  const sk=(typeof SK!=="undefined")?SK:{};
  $("home").innerHTML=`<div class="bcs-hero"><div class="bcs-av" id="prev">${avSvg()}</div><div><h1>${esc(S.title)}</h1><p>Make your character. You'll show up in the story!</p></div></div>
- <label style="font:700 18px Fredoka,sans-serif">Your first name</label><input class="bcs-field" id="nm" maxlength="20" value="${esc(st.name)}" placeholder="Your name">
+ <label style="font:700 18px Fredoka,sans-serif">Your first name</label><input class="bcs-field" id="nm" maxlength="20" value="${esc(window._nm!=null?window._nm:st.name)}" placeholder="Your name">
  <b style="font-family:Fredoka">Skin</b><div class="bcs-picks">${SKN.map(([k,c])=>`<button class="bcs-sw ${st.av.skin===k?"on":""}" style="background:${sk[k]||c}" data-skin="${k}" aria-label="skin"></button>`).join("")}</div>
  <b style="font-family:Fredoka">Hair</b><div class="bcs-picks">${HAIR.map(([k,l])=>`<button class="bcs-pick ${st.av.hair===k?"on":""}" data-hair="${k}">${l}</button>`).join("")}</div>
  <b style="font-family:Fredoka">Hoodie color</b><div class="bcs-picks">${ROBE.map(c=>`<button class="bcs-sw ${st.av.robe===c?"on":""}" style="background:${c}" data-robe="${c}" aria-label="color"></button>`).join("")}</div>
@@ -753,6 +753,7 @@ function step(){const n=cur.n,c=S.chapters[n]||{},box=$("step");$("ov").scrollTo
 document.addEventListener("click",e=>{const t=e.target;
  const ch=t.closest("[data-ch]");if(ch&&!$("ov").classList.contains("show")){openCh(+ch.dataset.ch);return}
  if(t.id==="edit"){setup();return}
+ if(t.closest("[data-skin],[data-hair],[data-robe]")&&$("nm"))window._nm=$("nm").value;
  const skn=t.closest("[data-skin]");if(skn){st.av.skin=skn.dataset.skin;setup();return}
  const hr=t.closest("[data-hair]");if(hr){st.av.hair=hr.dataset.hair;setup();return}
  const rb=t.closest("[data-robe]");if(rb){st.av.robe=rb.dataset.robe;setup();return}
