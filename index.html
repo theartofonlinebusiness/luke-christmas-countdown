@@ -186,6 +186,21 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 @keyframes boomin{0%{opacity:0;scale:.2}70%{opacity:1;scale:1.35}100%{opacity:1;scale:1}}
 .chlab{color:#c0392b!important;font-size:16px!important}.chglow{box-shadow:0 0 0 6px #ffd23f,0 0 40px 12px rgba(255,180,0,.7);animation:pop .6s,glowp 1.6s .6s infinite alternate}@keyframes glowp{to{box-shadow:0 0 0 6px #ff8a3d,0 0 60px 20px rgba(255,120,0,.8)}}
 .qctx{margin:6px 0 2px;padding:10px 12px;background:var(--soft);border-left:5px solid var(--main);border-radius:10px;font-weight:600;line-height:1.4}
+
+.qcard{background:#fff;border:2px solid rgba(0,0,0,.08);border-radius:22px;padding:22px 20px 20px;margin:0 0 40px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.qcard.done{border-color:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.18)}
+.qcard:first-of-type{margin-top:28px}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.qnum{flex:none;width:36px;height:36px;border-radius:50%;background:var(--main);color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+.qcard.done .qnum{background:#2ecc71}
+.qof{font-weight:800;font-size:14px;opacity:.6;text-transform:uppercase;letter-spacing:.06em}
+.qchip{margin-left:auto;font-weight:900;font-size:13px;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--main);letter-spacing:.04em;text-transform:uppercase}
+.qcard .q{font-size:21px;line-height:1.35;margin:0 0 14px}
+.qcard .qctx{margin:0 0 14px}
+.qcard .mps{margin:0 0 18px;gap:8px}
+.qcard .opts{display:grid;gap:12px;margin:0}
+.chal{margin:18px 0 8px}
+.qsub{margin:6px 0 4px!important;line-height:1.45}
 </style>
 </head>
 <body class="k0">
@@ -388,7 +403,7 @@ function step(){
    <button class="go" data-next>${n===25?"Open your Christmas present 🎁":"Start the investigation"}</button></div>`}
  }
  if(sn==="quiz"){const QS=M.qs||(M.qs=quizSet(n,k)),qs=QS.map(x=>x.q),usedQ={};if(M.q.length!==qs.length)M.q=qs.map(()=>0);const nc=M.review?null:nextChal(n);const back=QS.some(x=>x.m!==n);
-  const qhtml=qs.map((q,j)=>{const o=shuffle(q.slice(1),n*7+j+k*3);return`<p class="qfrom">From Luke ${QS[j].m}</p>${miniPanels(qPanels(QS[j].m,k,q),kid().av,usedQ)}${(()=>{const bk=(k===0?S:D)[QS[j].m-1][2],qi=bk.indexOf(q),cx=QS[j].m!==n&&QCTX[k]&&QCTX[k][QS[j].m]&&QCTX[k][QS[j].m][qi];return cx?`<p class="qctx">${esc(cx)}</p>`:""})()}<p class="q">${j+1}. ${esc(q[0])}</p><div class="opts">${o.map(a=>{const right=a===q[1];const solved=M.q[j]===2;return`<button class="opt ${solved&&right?"right":""}" data-q="${j}" data-r="${right?1:0}" ${solved?"disabled":""}>${esc(a)}</button>`}).join("")}</div>`}).join("");
+  const qhtml=qs.map((q,j)=>{const o=shuffle(q.slice(1),n*7+j+k*3);const solvedQ=M.q[j]===2;const cxs=(()=>{const bk=(k===0?S:D)[QS[j].m-1][2],qi=bk.indexOf(q),cx=QS[j].m!==n&&QCTX[k]&&QCTX[k][QS[j].m]&&QCTX[k][QS[j].m][qi];return cx?`<p class="qctx">${esc(cx)}</p>`:""})();return`<section class="qcard ${solvedQ?"done":""}"><div class="qhead"><span class="qnum">${solvedQ?"✓":j+1}</span><span class="qof">Question ${j+1} of ${qs.length}</span><span class="qchip">Luke ${QS[j].m}</span></div><p class="q">${esc(q[0])}</p>${cxs}${miniPanels(qPanels(QS[j].m,k,q),kid().av,usedQ)}<div class="opts">${o.map(a=>{const right=a===q[1];const solved=M.q[j]===2;return`<button class="opt ${solved&&right?"right":""}" data-q="${j}" data-r="${right?1:0}" ${solved?"disabled":""}>${esc(a)}</button>`}).join("")}</div></section>`}).join("");
   h=`<div class="step"><p class="lab">${k===0?"Treasure quiz":"Interrogation"}</p><h2>${k===0?"Can you remember?":"Prove you remember"}</h2>${back?`<p class="qsub">${k===0?"These questions are about the last few chapters, not today's. Look at the pictures to help you remember!":"Memory test: these questions cover the chapters before today's. Use the panels as evidence."}</p>`:""}${nc?`<div class="chal"><b>🏆 ${esc(nc[2]).toUpperCase()} UNLOCK CHALLENGE!</b><span>Get all ${qs.length} right on the first try to unlock it!</span></div>`:""}<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(usedQ).map(key=>`<g id="sc-${key}">${usedQ[key].body}</g>`).join("")}</defs></svg>`+qhtml+
   `<button class="go" data-next ${M.q.every(v=>v===2)?"":"disabled"}>${k===0?"Get your mission":"Next: think it through"}</button></div>`}
  if(sn==="big"){const A=APOL[k][n];const used={};A.clues.forEach(c=>used[c[0]]=SCN[c[0]]());const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(used).map(key=>`<g id="sc-${key}">${used[key].body}</g>`).join("")}</defs></svg>`;const B=M.big||(M.big={pick:null,i:-1});
