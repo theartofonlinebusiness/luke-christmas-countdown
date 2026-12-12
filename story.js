@@ -227,7 +227,7 @@ function gear(av,x,y,s,look){const it=av.item;if(!it)return "";const d=look<0?-1
  if(it==="scroll")return scroll(x,y-48*s);
  if(it==="dove")return dove(x-d*10*s,y-170*s,.55*s);
  return ""}
-var ITEMS=[[1,"scroll","Temple scroll"],[2,"staff","Shepherd's staff"],[2,"lamb","Lamb buddy"],[3,"dove","Dove friend"]];
+var ITEMS=[[1,"scroll","Temple scroll"],[2,"staff","Shepherd's staff"],[2,"lamb","Lamb buddy",1],[3,"dove","Dove friend",1]];
 function avatarP(av,x,y,s,look,line){return P({kid:1,skin:SK[av.skin]||SK.b,hair:av.hair,hc:av.hc,band:av.band||"#ffd23f",robe:av.robe,sash:"#fff",cheek:1,x,y,s,look,mouth:"big",say:line,voice:av.voice,outfit:av.outfit||"hoodie",clip:av.clip||"",tips:av.tips||"",glasses:av.glasses==="1"?1:av.glasses==="2"?2:0,hat:av.hat||"",scarf:av.scarf||""})+gear(av,x,y,s,look)+badge(av,x,y,s,look)}
 function desk(x,y,w){return `<rect x="${x-w/2}" y="${y}" width="${w}" height="14" fill="#9c6b3e" ${ST}/><path d="M${x-w/2+16},${y+14} v${320-y} M${x+w/2-16},${y+14} v${320-y}" stroke="${K}" stroke-width="8"/>`}
 function slab(lines,w){return `<rect width="600" height="340" fill="#2f2b35"/><path d="M300,0 L140,340 H460Z" fill="#fff6b0" opacity=".12"/><rect x="${300-w/2}" y="70" width="${w}" height="190" rx="10" fill="#d8ccb2" ${ST}/><path d="M${300-w/2+20},90 l30,10 M${300+w/2-60},230 l26,8" stroke="#b8a98a" stroke-width="3"/>${lines.map((t,i)=>`<text x="300" y="${130+i*44}" text-anchor="middle" font-family="Georgia,serif" font-size="30" letter-spacing="4" fill="#5e5340">${t}</text>`).join("")}<rect x="190" y="270" width="220" height="30" fill="#1f1c24" ${ST}/><rect y="300" width="600" height="40" fill="#1f1c24"/>`}
@@ -438,7 +438,7 @@ function badge(av,x,y,s,look){const b=av.badge;if(!b)return "";const d=look<0?-1
  if(b==="mites")return T(`<path d="M-24,6 q24,22 48,0 q-4,-10 -24,-10 q-20,0 -24,10Z" fill="${SK[av.skin]||SK.b}" ${ST}/><circle cx="-7" cy="-4" r="8" fill="#c98b4a" ${ST}/><circle cx="9" cy="-6" r="8" fill="#c98b4a" ${ST}/><path d="M-9,-6 h4 M7,-8 h4" stroke="#8a5a2b" stroke-width="2.5"/>`);
  if(b==="cross")return T(`<path d="M0,-30 V24 M-16,-14 H16" stroke="${K}" stroke-width="13" stroke-linecap="round"/><path d="M0,-30 V24 M-16,-14 H16" stroke="#b07a45" stroke-width="7" stroke-linecap="round"/><path d="M-26,-40 l3,6 6,3 -6,3 -3,6 -3,-6 -6,-3 6,-3Z" fill="#fff4b0" ${ST}/>`);
  return ""}
-var BADGES=[[7,"jar","Perfume jar (Luke 7)"],[9,"basket","Loaves and fish (Luke 9)"],[11,"lamp","Lamp (Luke 11)"],[13,"seed","Mustard seed (Luke 13)"],[15,"coin","Found coin (Luke 15)"],[17,"heart","Thank-you heart (Luke 17)"],[19,"branch","Sycamore branch (Luke 19)"],[21,"mites","Two small coins (Luke 21)"],[23,"cross","Wooden cross (Luke 23)"]];
+var BADGES=[[7,"jar","Perfume jar (Luke 7)"],[9,"basket","Loaves and fish (Luke 9)",1],[11,"lamp","Lamp (Luke 11)"],[13,"seed","Mustard seed (Luke 13)",1],[15,"coin","Found coin (Luke 15)"],[17,"heart","Thank-you heart (Luke 17)",1],[19,"branch","Sycamore branch (Luke 19)"],[21,"mites","Two small coins (Luke 21)",1],[23,"cross","Wooden cross (Luke 23)"]];
 
 /* luke05 */
 // ================= Luke 5 =================
