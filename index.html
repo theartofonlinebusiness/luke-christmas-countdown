@@ -402,7 +402,11 @@ function miniPanels(ps,av,used){if(!ps.length)return"";return`<div class="mps">$
 function gearOpen(x){const K=kid();if(!x[3])return doneN(st.p)>=x[0];return !!(K.got&&K.got[x[1]])}
 function nextChal(n){const K=kid();return [...ITEMS,...BADGES].filter(x=>x[3]&&x[0]<=n&&!(K.got&&K.got[x[1]])).sort((a,b)=>a[0]-b[0])[0]}
 function lockLab(x){return gearOpen(x)?x[2]:(x[3]?"🏆 ":"🔒 ")+x[2]}
-function open(n){{const K=kid();K.got=K.got||{};[...ITEMS,...BADGES].forEach(x=>{if(x[3]&&(K.av.item===x[1]||K.av.badge===x[1]))K.got[x[1]]=1})}const review=!!kid().done[n];M={n,review,step:0,read:review,verse:review,mission:review,q:[0,0,0],first:0};$("ov").classList.add("show");$("ov").scrollTop=0;step()}
+const RKEY="lukeCountdown1resume";
+function saveSpot(){try{if(M&&$("ov").classList.contains("show")&&M.n!==undefined&&kid())localStorage.setItem(RKEY,JSON.stringify({p:st.p,n:M.n,step:M.step,y:$("ov").scrollTop,t:Date.now()}))}catch(e){}}
+function clearSpot(){try{localStorage.removeItem(RKEY)}catch(e){}}
+function getSpot(){try{const R=JSON.parse(localStorage.getItem(RKEY)||"null");return R&&Date.now()-R.t<8*3600e3?R:null}catch(e){return null}}
+function open(n){{const K=kid();K.got=K.got||{};[...ITEMS,...BADGES].forEach(x=>{if(x[3]&&(K.av.item===x[1]||K.av.badge===x[1]))K.got[x[1]]=1})}const review=!!kid().done[n];M={n,review,step:0,read:review,verse:review,mission:review,q:[0,0,0],first:0};$("ov").classList.add("show");$("ov").scrollTop=0;step();const R=getSpot();if(R&&R.p===st.p&&R.n===n){const qi=steps().indexOf("quiz");const to=Math.max(0,Math.min(R.step,qi<0?0:qi));if(to!==M.step){M.step=to;step()}const y=R.y;setTimeout(()=>{$("ov").scrollTop=y},60);setTimeout(()=>{$("ov").scrollTop=y},400)}}
 function steps(){if(M&&M.n===25)return ["read","reward"];const b=window.APOL&&APOL[st.k][M&&M.n]?["big"]:[];return st.k===0?["read","quiz",...b,"mission","reward"]:["read","quiz",...b,"think","reward"]}
 function step(){
  const k=st.k,n=M.n,i=n-1,sn=steps()[M.step];
@@ -483,17 +487,17 @@ document.addEventListener("click",e=>{
  if(t.dataset.lv!==undefined){addKid(+t.dataset.lv);return}
  if(t.classList.contains("stop")||t.classList.contains("card")){open(+t.dataset.ch);return}
  if(t.id==="go"){const s=status(st.p);if(s.open)open(s.n);return}
- if(t.id==="close"){$("ov").classList.remove("show");render();return}
+ if(t.id==="close"){saveSpot();try{const R=getSpot();if(R){R.closed=1;localStorage.setItem(RKEY,JSON.stringify(R))}}catch(e){}$("ov").classList.remove("show");render();return}
  if(t.dataset.t){M[t.dataset.t]=!M[t.dataset.t];if(M[t.dataset.t])ding();step();return}
  if(t.dataset.chacc!==undefined){M.chAsk=1;M.chAcc=t.dataset.chacc==="1";if(M.chAcc)M.chItem=nextChal(M.n);if(M.chAcc)fanfare();step();return}if(t.dataset.scen!==undefined){const K=kid(),nt=$("note");if(nt)K.notes[M.n]=nt.value;K.scen=K.scen||{};K.scen[M.n]=+t.dataset.scen;save();ding();const y=$("ov").scrollTop;step();$("ov").scrollTop=y;const n2=$("note");if(n2){n2.focus({preventScroll:true})}return}if(t.dataset.q!==undefined){const j=+t.dataset.q;if(t.dataset.r==="1"){if(M.q[j]===0)M.first++;M.q[j]=2;ding();if(!M.review&&M.q.every(v=>v===2)&&M.first===M.q.length&&!M.perf){M.perf=1;const K=kid();K.perfect=K.perfect||{};K.perfect[M.n]=1;const nc=M.chItem;if(nc&&M.chAcc){K.got=K.got||{};K.got[nc[1]]=1;M.newCh=nc;fanfare()}save()}{const y=$("ov").scrollTop;step();$("ov").scrollTop=y}}else{M.q[j]=M.q[j]||1;M.miss=M.miss||{};const first=!Object.keys(M.miss).length;M.miss[j]=1;t.classList.add("wrong");t.disabled=true;buzz();if(M.chAcc&&first){const y=$("ov").scrollTop;step();$("ov").scrollTop=y}}return}
  if(t.dataset.next!==undefined){M.step++;$("ov").scrollTop=0;step();return}
- if(t.dataset.done!==undefined){$("ov").classList.remove("show");render();return}
+ if(t.dataset.done!==undefined){clearSpot();$("ov").classList.remove("show");render();return}
 });
 document.addEventListener("click",e=>{
  const cv=e.target.closest(".cover");if(cv){cv.classList.add("gone");fanfare();setTimeout(()=>cv.remove(),600);return}
  const spb=e.target.closest(".spar");if(spb){const nn=spb.dataset.n;kid().spar=kid().spar||{};kid().spar[nn]=1;save();fanfare();const t=$("toast");t.innerHTML="🐦 <b>You found the sparrow!</b> Jesus said God never forgets even one sparrow, and you matter even more (Luke 12:6-7).";t.classList.add("show");clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove("show"),6000);if(TTS)TTS.speak("You found the sparrow! God never forgets even one sparrow, and you matter even more.").catch(()=>{});spb.remove();return}
  const pk=e.target.closest("[data-pick]");if(pk){M.big.pick=+pk.dataset.pick;M.big.i=0;ding();step();sayClue();return}
- if(e.target.closest("#rwnext")){if((M.rw||0)>=M.slides.length-1){$("ov").classList.remove("show");render();return}M.rw=(M.rw||0)+1;$("ov").scrollTop=0;step();if(TTS&&M.rline)TTS.speak(M.rline).catch(()=>{});return}
+ if(e.target.closest("#rwnext")){if((M.rw||0)>=M.slides.length-1){clearSpot();$("ov").classList.remove("show");render();return}M.rw=(M.rw||0)+1;$("ov").scrollTop=0;step();if(TTS&&M.rline)TTS.speak(M.rline).catch(()=>{});return}
  const wr=e.target.closest("#wear");if(wr){kid().av.item=wr.dataset.item;save();fanfare();wr.textContent="Wearing it! ✓";return}const wbg=e.target.closest("#wearb");if(wbg){kid().av.badge=wbg.dataset.item;save();fanfare();wbg.textContent="Wearing it! ✓";return}
  if(e.target.closest("#nextclue")){M.big.i++;if(M.big.i>=APOL[st.k][M.n].clues.length){fanfare();boom()}else ding();step();sayClue();return}
  const g=e.target.closest(".gem");if(g){const key=g.dataset.gem;kid().gems[key]=1;save();fanfare();const w=g.closest(".scw"),r=g.getBoundingClientRect(),wr=w.getBoundingClientRect();const f=document.createElement("div");f.className="found";f.textContent="+1 💎";f.style.left=(r.left+r.width/2-wr.left)+"px";f.style.top=(r.top-wr.top)+"px";w.appendChild(f);g.remove();setTimeout(()=>f.remove(),1300);return}
@@ -517,8 +521,8 @@ let pinv="";function openPin(){pinv="";if(window._pinHTML)document.querySelector
 const endHold=()=>{clearTimeout(hold);kb.textContent="Parent key: hold to unlock early"};
 kb.addEventListener("pointerdown",startHold);["pointerup","pointerleave","pointercancel"].forEach(ev=>kb.addEventListener(ev,endHold));
 const ro=new ResizeObserver(()=>{if(kid())drawMap(status(st.p))});ro.observe($("map"));
-setInterval(()=>{if(!$("ov").classList.contains("show"))render()},60000);
-if(!gateOK()){$("gate").classList.add("show");drawGate()}render();
+setInterval(()=>{if(!$("ov").classList.contains("show"))render()},60000);setInterval(saveSpot,1500);addEventListener("pagehide",saveSpot);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveSpot()});
+if(!gateOK()){$("gate").classList.add("show");drawGate()}render();if(gateOK()){const R=getSpot();try{if(R&&!R.closed&&kid()&&R.p===st.p&&(kid().done[R.n]||R.n<=status(st.p).n)&&status(st.p).open!==undefined)open(R.n)}catch(e){}}
 // sync progress across devices when the page can save to the account
 (async()=>{try{if(!window.claude)return;const t=await claude.use("tts");if(t){bindTTS(t);if($("ov").classList.contains("show")&&M&&M.step===0)step()}}catch(e){}})();
 
