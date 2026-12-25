@@ -242,6 +242,13 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .cline{font-size:16px;margin:8px auto;max-width:420px}.cstats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}.cstats div{background:#fff;border:2px solid #e8d9a8;border-radius:12px;padding:6px 10px;min-width:70px}.cstats b{display:block;font-size:22px;color:#2b1a5c}.cstats span{font-size:12px;font-weight:700;opacity:.75}
 .ccards{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:10px auto;max-width:400px}.ccards span{font-size:20px;opacity:.25;filter:grayscale(1)}.ccards span.on{opacity:1;filter:none}.cverse{font-style:italic;font-weight:700;margin:8px 0 2px}.cdate{font-size:13px;opacity:.7;margin:0}
 @media print{body *{visibility:hidden!important}.cert,.cert *{visibility:visible!important}.cert{position:fixed;left:0;top:0;width:100%;max-width:none;box-shadow:none}#rfab,#toast{display:none!important}}
+
+.pausegate{grid-column:1/-1;max-width:520px;justify-self:center}
+#checkmodal{position:fixed;inset:0;z-index:61;background:rgba(20,15,10,.65);display:none;align-items:center;justify-content:center;padding:16px}#checkmodal.show{display:flex}
+.cqbox{background:var(--paper,#fffaf0);border:4px solid #1d1d1f;border-radius:24px;max-width:560px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.4);animation:pop .35s;max-height:92vh;overflow:auto;text-align:center}
+.cqhead{font-size:22px;font-weight:900;margin-bottom:10px}.cqpic{border:3px solid #1d1d1f;border-radius:14px;overflow:hidden;aspect-ratio:600/340;margin-bottom:12px}.cqpic svg{width:100%;height:100%;display:block}
+.cqq{font-size:20px;font-weight:900;margin:4px 0 12px}.cqopts{display:flex;flex-direction:column;gap:10px}.cqopt{font:inherit;font-size:17px;font-weight:700;text-align:left;padding:12px 14px;border-radius:14px;border:3px solid #1d1d1f;background:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);color:#1d1d1f}
+.cqopt.right{background:#c8f0d0;border-color:#1e8a3a}.cqopt.wrong{background:#ffd6d6;border-color:#c0392b;opacity:.7;animation:shake .4s}.cqfb{min-height:24px;font-weight:900;margin:10px 0 4px}.cqfb.ok{color:#1e8a3a}.cqfb.no{color:#c0392b}#cqback{margin-top:4px}
 </style>
 </head>
 <body class="k0">
@@ -262,7 +269,7 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <p class="foot" id="foot">Progress saves on this device. Parents: the code to unlock a chapter early is in your members area.</p>
 </div>
 <div class="ov" id="ov"><div class="mbox"><div class="mtop"><button class="x" id="close">Back to map</button><div class="dots" id="dots"></div></div><div id="stepbox"></div></div></div>
-<div id="toast" role="status"></div><button id="rfab" style="display:none" aria-label="Read to me"></button><div id="notemodal"></div>
+<div id="toast" role="status"></div><button id="rfab" style="display:none" aria-label="Read to me"></button><div id="notemodal"></div><div id="checkmodal"></div>
 <div id="gate"><div class="gcol" id="gcol"></div><div class="gbox"><h1 class="gt">Luke Christmas<br>Countdown</h1><p class="gs">24 days. 24 comic adventures. You're in every one.</p><input id="gcode" autocomplete="off" autocapitalize="characters" placeholder="Family code"><button class="go" id="gok">Let's go! 🎄</button><p class="note">Your family code is in your welcome email and members area.</p></div></div>
 <div id="pin"><div class="pinbox"><b>Parent code</b><div id="pind">○○○○</div><div class="pad"><button data-pin="1">1</button><button data-pin="2">2</button><button data-pin="3">3</button><button data-pin="4">4</button><button data-pin="5">5</button><button data-pin="6">6</button><button data-pin="7">7</button><button data-pin="8">8</button><button data-pin="9">9</button><button data-pin="x">✕</button><button data-pin="0">0</button><button data-pin="ok">OK</button></div></div></div>
 <canvas id="cf"></canvas>
@@ -518,7 +525,7 @@ const GROUP=4;
 function pace(){const cm=document.querySelector("#stepbox .comic");if(!cm){hideFab();return}const figs=[...cm.querySelectorAll(":scope > .pn")];const segs=[];let cur=[],cnt=0;
  figs.forEach((f,i)=>{cur.push(f);cnt++;const nt=f.querySelector(".th");const last=i===figs.length-1;if(nt&&!last){segs.push({figs:cur,type:"note",note:nt,fig:f});cur=[];cnt=0}else if(cnt>=GROUP&&!last){segs.push({figs:cur,type:"pause"});cur=[];cnt=0}});
  if(cur.length)segs.push({figs:cur,type:"end"});M.segs=segs;if(M.g==null)M.g=0;const k=st.k;
- segs.forEach((sg,si)=>{sg.figs.forEach(f=>f.dataset.seg=si);if(sg.type==="note"){const nt=sg.note;nt.dataset.full=nt.innerHTML;nt.dataset.gate=si;nt.classList.add("notegate")}else if(sg.type==="pause"){const g=document.createElement("button");g.className="pausegate";g.dataset.gate=si;g.innerHTML=`<span class="pg1">${["⭐","🌟","✨","👏"][si%4]} Nice reading!</span><span class="pg2">Take a breath. What just happened? Ready for the next part?</span><span class="pg3">Keep going ➜</span>`;sg.figs[sg.figs.length-1].after(g)}});
+ segs.forEach((sg,si)=>{sg.figs.forEach(f=>f.dataset.seg=si);if(sg.type==="note"){const nt=sg.note;nt.dataset.full=nt.innerHTML;nt.dataset.gate=si;nt.classList.add("notegate")}else if(sg.type==="pause"){const g=document.createElement("button");g.className="pausegate";g.dataset.gate=si;g.innerHTML=`<span class="pg1">${["⭐","🌟","✨","👏"][si%4]} Nice reading!</span><span class="pg2">${st.k===0?"Quick question about what you just read!":"Checkpoint: prove you caught the details."}</span><span class="pg3">${st.k===0?"Answer to keep going ➜":"Take the check ➜"}</span>`;sg.figs[sg.figs.length-1].after(g)}});
  applyGates();showFab()}
 function applyGates(){const segs=M.segs;if(!segs)return;const g=M.g||0,k=st.k;
  segs.forEach((sg,si)=>{sg.figs.forEach(f=>f.classList.toggle("locked",si>g));
@@ -529,6 +536,19 @@ function passGate(){M.g=(M.g||0)+1;applyGates();saveSpot();const nx=document.que
 function openNote(el){const si=+el.dataset.gate;if(si!==(M.g||0))return;const k=st.k;const fig=el.closest(".pn");const pic=fig.querySelector(".pic");const md=$("notemodal");
  md.innerHTML=`<div class="nmbox"><div class="nmhead">${k===0?"🧭 Explorer tip":"🔎 Case note"}</div>${pic?`<div class="nmpic">${pic.querySelector("svg").outerHTML}</div>`:""}<div class="nmtext">${el.dataset.full}</div><button class="go" id="nmok">Got it! Keep reading ➜</button></div>`;
  md.classList.add("show");ding();if(M.rdWant&&TTS){const t=document.createElement("div");t.innerHTML=el.dataset.full;TTS.speak(t.textContent.replace(/^[🧭🔎]\s*/u,""),{rate:k===0?.92:1,id:"nm"}).catch(()=>{})}}
+function cqTrim(t){t=String(t||"").replace(/\{\{|\}\}/g,"").replace(/[\[\]]/g,"").replace(/\s+/g," ").trim();let r=t,re=/[.!?]["”]?(\s|$)/g,mm;while((mm=re.exec(t))){const c=t.slice(0,mm.index+mm[0].trimEnd().length);if(c.length>=25&&((c.match(/["“”]/g)||[]).length%2===0)){r=c;break}}r=r.trim();if((r.match(/["“”]/g)||[]).length%2)r=r.replace(/["“”]/g,"");if(r.length>120){r=r.slice(0,118);r=r.slice(0,r.lastIndexOf(" "))+"..."}return r}
+function openCheck(si){const segs=M.segs,grp=segs[si].figs.filter(f=>f.dataset.cap),all=segs.flatMap((sg,j)=>sg.figs.map(f=>({f,j}))).filter(o=>o.f.dataset.cap);if(grp.length<2){passGate();return}
+ let seed=M.n*31+si*7+(st.k?5:0)+(M.cqTry||0)*13;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ const next=rnd()<.5&&grp.length>=2;let pic,ans,q;
+ if(next){const i=Math.floor(rnd()*(grp.length-1));pic=grp[i];ans=grp[i+1];q=st.k===0?"What happened right after this picture?":"What happened next, right after this panel?"}
+ else{const i=Math.floor(rnd()*grp.length);pic=grp[i];ans=pic;q=st.k===0?"What is happening in this picture?":"Which caption matches this panel?"}
+ const right=cqTrim(ans.dataset.cap),used=new Set([right,cqTrim(pic.dataset.cap)]);const pool=all.filter(o=>o.f!==ans&&o.f!==pic).map(o=>({t:cqTrim(o.f.dataset.cap),d:Math.abs(o.j-si)}));
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}pool.sort((a,b)=>(a.d===0)-(b.d===0));
+ const wrong=[];for(const o of pool){if(wrong.length>=2)break;if(!used.has(o.t)&&o.t.length>8){used.add(o.t);wrong.push(o.t)}}
+ const opts=[{t:right,r:1},...wrong.map(t=>({t,r:0}))];for(let i=opts.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+ const svg=pic.querySelector(".pic svg");const md=$("checkmodal");
+ md.innerHTML=`<div class="cqbox"><div class="cqhead">${st.k===0?"🧭 Quick check!":"🔎 Checkpoint"}</div>${svg?`<div class="cqpic">${svg.outerHTML}</div>`:""}<p class="cqq">${esc(q)}</p><div class="cqopts">${opts.map(o=>`<button class="cqopt" data-r="${o.r}">${esc(o.t)}</button>`).join("")}</div><p class="cqfb" id="cqfb"></p><button class="ghost" id="cqback">Let me look again</button></div>`;
+ md.classList.add("show");ding();M.cqTry=(M.cqTry||0)+1;if(M.rdWant&&TTS)TTS.speak(q+" "+opts.map(o=>o.t).join(" Or, ")).catch(()=>{})}
 function closeNote(){const md=$("notemodal");md.classList.remove("show");if(TTS&&M.rdWant)try{TTS.stop()}catch(e){}passGate()}
 function segLines(si){const lines=[];(M.segs[si]||{figs:[]}).figs.forEach(p=>{lines.push({text:p.dataset.cap,id:p.id});p.querySelectorAll(".bb").forEach((b,j)=>lines.push({text:b.dataset.say,id:p.id+"b"+j,voice:b.dataset.v||"buttery"}))});return lines}
 function rdPlay(cont){if(!TTS||!M.segs)return;const si=M.g||0;let lines=segLines(si);if(!cont&&M.rdFrom){const i=lines.findIndex(l=>l.id===M.rdFrom);if(i>0)lines=lines.slice(i)}M.rdFrom=null;M.rdWant=true;M.rdOn=true;updFab();const tok=M.rdTok=Math.random();
@@ -539,7 +559,9 @@ function showFab(){const f=$("rfab");if(!f)return;f.style.display=(TTS&&kid()&&k
 function hideFab(){const f=$("rfab");if(f)f.style.display="none"}
 function updFab(){const f=$("rfab");if(!f)return;const on=M&&M.rdOn;f.classList.toggle("on",!!on);f.innerHTML=on?`<b>⏸</b><span>Pause</span>`:`<b>▶</b><span>${M&&M.rdFrom?"Resume":"Read to me"}</span>`}
 document.addEventListener("click",e=>{const fb=e.target.closest("#rfab");if(fb){if(M.rdOn)rdPause();else rdPlay(false);return}
- const pg=e.target.closest(".pausegate");if(pg&&!pg.classList.contains("locked")&&+pg.dataset.gate===(M.g||0)){ding();passGate();return}
+ const pg=e.target.closest(".pausegate");if(pg&&!pg.classList.contains("locked")&&+pg.dataset.gate===(M.g||0)){openCheck(+pg.dataset.gate);return}
+ const ca=e.target.closest(".cqopt");if(ca&&!ca.disabled){if(ca.dataset.r==="1"){ca.classList.add("right");document.querySelectorAll(".cqopt").forEach(b=>b.disabled=true);fanfare();const fb=$("cqfb");if(fb){fb.className="cqfb ok";fb.textContent=["You got it!","Yes! Sharp reading!","Exactly right!","Nailed it!"][Math.floor(Math.random()*4)]}setTimeout(()=>{$("checkmodal").classList.remove("show");passGate()},1100)}else{ca.classList.add("wrong");ca.disabled=true;buzz();const fb=$("cqfb");if(fb){fb.className="cqfb no";fb.textContent=st.k===0?"Not quite. Look at the picture and try again!":"Not quite. Check the evidence and try again."}}return}
+ if(e.target.closest("#cqback")){$("checkmodal").classList.remove("show");const f=document.querySelector(`.pn[data-seg="${M.g||0}"]`);if(f)f.scrollIntoView({behavior:"smooth",block:"start"});return}
  const ng=e.target.closest(".notegate.waiting");if(ng){openNote(ng);return}
  if(e.target.closest("#nmok")){closeNote();return}});
 // ---------- sound and confetti ----------
